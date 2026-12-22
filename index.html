@@ -461,7 +461,7 @@ function touchDay(){
    ===================================================================== */
 const MAXV=4,VCOL=['#3b4a8c','#d9453c','#2e9d5b','#f5a000'];
 let V=[{n:[],mute:false,off:0,inst:'piano'}],vi=0,meter=0;
-let startBeat=0,sel=-1,curDur=1,curDot=false,curRest=false,bpm=90,showNames=true,playing=false,playBeat=-1,curId=null,curName=null,lib=[];
+let startBeat=0,sel=-1,selCentered=-2,curDur=1,curDot=false,curRest=false,bpm=90,showNames=true,playing=false,playBeat=-1,curId=null,curName=null,lib=[];
 const cur=()=>V[vi].n;
 try{const o=JSON.parse(localStorage.getItem('solfege.v1')||'null');if(o){
   if(o.voices&&o.voices.length)V=o.voices.map(v=>({n:v.n||[],mute:!!v.mute,off:v.off||0,inst:v.inst||'piano'}));
