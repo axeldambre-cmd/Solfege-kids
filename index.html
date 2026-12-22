@@ -86,7 +86,7 @@ label.names{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13
 .sscroll svg{display:block}
 /* Intervalles à écrire : grande portée + décalage vertical */
 #wshow .sclef{height:200px;width:auto}
-#wshow .sscroll svg{height:200px;width:auto}
+#wshow .sscroll svg{height:247px;width:auto}
 #wshow .sstaff{margin:0;background:transparent}
 #wshow svg{touch-action:none}
 h3.sec{margin:14px 2px 4px}
@@ -1471,9 +1471,11 @@ function renderRew(){
    items : [{s:pas, a:altération|undefined, x:position, hi:bool}]
    ===================================================================== */
 const SS_F=.6,SS_H=186;
-function staffHTML(items,labels){
-  const W=Math.max(60,...items.map(i=>i.x+34));
+function staffHTML(items,labels,extraW,bandH){
+  const BH=bandH||0;
+  const W=Math.max(60,...items.map(i=>i.x+34))+(extraW||0);
   let h='';
+  if(BH)h+=`<rect x="0" y="${SS_H}" width="${W}" height="${BH}" fill="#eef0fb"/>`;
   [2,4,6,8,10].forEach(l=>h+=`<line x1="0" x2="${W}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="#333" stroke-width="1.6"/>`);
   items.forEach((it,k)=>{
     const col=COLORS[ni(it.s)],y=yOf(it.s),x=it.x;
@@ -1484,7 +1486,7 @@ function staffHTML(items,labels){
     if(it.a!==undefined)h+=accSVG(it.a,x-23,y);
     if(labels&&labels[k])h+=`<text x="${x}" y="${SS_H-8}" text-anchor="middle" font-size="15" font-weight="700" fill="${TXT[ni(it.s)]}">${labels[k]}</text>`;
   });
-  return `<div class="sstaff"><svg class="sclef" viewBox="0 0 64 ${SS_H}" width="${64*SS_F}" height="${SS_H*SS_F}"></svg><div class="sscroll"><svg viewBox="0 0 ${W} ${SS_H}" width="${W*SS_F}" height="${SS_H*SS_F}" xmlns="http://www.w3.org/2000/svg">${h}</svg></div></div>`;
+  return `<div class="sstaff"><svg class="sclef" viewBox="0 0 64 ${SS_H}" width="${64*SS_F}" height="${SS_H*SS_F}"></svg><div class="sscroll"><svg viewBox="0 0 ${W} ${SS_H+BH}" width="${W*SS_F}" height="${(SS_H+BH)*SS_F}" xmlns="http://www.w3.org/2000/svg">${h}</svg></div></div>`;
 }
 const drawClefsIn=el=>el.querySelectorAll('.sclef').forEach(e=>drawClef(e,false,'sol'));
 
@@ -1782,10 +1784,10 @@ function wRender(){
   if(W.done){items.push({...q.n2,x:140});labels[1]=NAMES[ni(q.n2.s)];}
   else if(W.placed!=null){items.push({s:W.placed,d:2,x:140});labels[1]=NAMES[ni(W.placed)];}
   const msg=W.done?'<div class=\"eok\">✅ '+INTV[q.i]+'</div>':(W.tries?'<div class=\"eask\">🤔 Pas ça… touche la portée et retente</div>':'<div class=\"eask\">✍️ Touche la portée pour poser la note</div>');
-  $('wshow').innerHTML=msg+staffHTML(items,labels);
+  $('wshow').innerHTML=msg+staffHTML(items,labels,120,44);
   const sv=$('wshow').querySelector('.sscroll svg');
   if(sv&&W.placed!=null&&!W.done){
-    const gp=Math.min(yOf(W.placed)+40,SS_H-18);
+    const gp=SS_H+22;
     sv.insertAdjacentHTML('beforeend',`<g pointer-events='none'><line x1='140' x2='140' y1='${yOf(W.placed)+12}' y2='${gp-14}' stroke='#8a8fbd' stroke-width='2' stroke-dasharray='3 4' opacity='.7'/><rect x='114' y='${gp-16}' width='52' height='32' rx='16' fill='#3b4a8c'/><text x='140' y='${gp+5}' text-anchor='middle' font-size='18' fill='#fff'>↕</text></g>`);
   }
   drawClefsIn($('wshow'));
