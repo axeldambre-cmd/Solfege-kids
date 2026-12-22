@@ -1,0 +1,25 @@
+name: Extract zip
+on:
+  push:
+    paths:
+      - "Solfege-app(13).zip"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q -o "Solfege-app(13).zip" -d /tmp/x
+      - run: |
+          cd /tmp/x
+          if [ "$(ls -A | wc -l)" = "1" ] && [ -d "$(ls -A | head -1)" ]; then cd "$(ls -A | head -1)"; fi
+          cp -a . "$GITHUB_WORKSPACE/"
+      - run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extraire les fichiers de l'appli depuis le zip" || echo "rien a committer"
+          git push
