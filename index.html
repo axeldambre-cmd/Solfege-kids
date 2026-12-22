@@ -84,6 +84,13 @@ label.names{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13
 .sstaff .sclef{flex:none;display:block}
 .sscroll{overflow-x:auto;flex:1;min-width:0}
 .sscroll svg{display:block}
+/* Intervalles à écrire : grande portée + décalage vertical */
+.wpan{display:flex;gap:8px;align-items:stretch;width:100%}
+.wstaffwrap{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:56vh;background:#fff;border-radius:12px;touch-action:pan-y}
+#wshow .sclef{height:460px;width:auto}
+#wshow .sscroll svg{height:460px;width:auto}
+#wshow .sstaff{margin:0;background:transparent}
+.woff{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;flex:none;width:28px;height:auto}
 h3.sec{margin:14px 2px 4px}
 #elvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}#wlvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}
 .emode{text-align:center;font-weight:700;color:#4a5090;margin:4px 0 6px;min-height:22px}
@@ -1775,7 +1782,9 @@ function wRender(){
   if(W.done){items.push({...q.n2,x:140});labels[1]=NAMES[ni(q.n2.s)];}
   else if(W.placed!=null){items.push({s:W.placed,d:2,x:140});labels[1]=NAMES[ni(W.placed)];}
   const msg=W.done?'<div class=\"eok\">✅ '+INTV[q.i]+'</div>':(W.tries?'<div class=\"eask\">🤔 Pas ça… touche la portée et retente</div>':'<div class=\"eask\">✍️ Touche la portée pour poser la note</div>');
-  $('wshow').innerHTML=msg+staffHTML(items,labels);
+  $('wshow').innerHTML=msg+'<div class="wpan"><div class="wstaffwrap">'+staffHTML(items,labels)+'</div><input type="range" id="wOff" class="woff" min="0" max="100" value="50" aria-label="Décaler la portée"></div>';
+  const wrap=$('wshow').querySelector('.wstaffwrap');
+  if(wrap)requestAnimationFrame(()=>{wrap.scrollTop=(wrap.scrollHeight-wrap.clientHeight)/2;});
   drawClefsIn($('wshow'));
 }
 function wStats(){$('wstreak').textContent='🔥 '+W.streak;}
@@ -1867,6 +1876,18 @@ $('wshow').addEventListener('click',e=>{
 $('wvalide').onclick=wValidate;
 $('wReplay').onclick=()=>wplayQ();
 $('wnext').onclick=()=>wNext();
+$('wshow').addEventListener('input',e=>{
+  if(e.target.id!=='wOff')return;
+  const wrap=$('wshow').querySelector('.wstaffwrap');if(!wrap)return;
+  const max=wrap.scrollHeight-wrap.clientHeight;if(max<=0)return;
+  wrap.scrollTop=(1-e.target.value/100)*max;
+});
+$('wshow').addEventListener('scroll',e=>{
+  const s=$('wOff'),wrap=$('wshow').querySelector('.wstaffwrap');
+  if(!s||e.target!==wrap)return;
+  const max=wrap.scrollHeight-wrap.clientHeight;if(max<=0)return;
+  s.value=String(Math.round((1-wrap.scrollTop/max)*100));
+},true);
 
 
 /* =====================================================================
