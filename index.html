@@ -85,7 +85,7 @@ label.names{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13
 .sscroll{overflow-x:auto;flex:1;min-width:0}
 .sscroll svg{display:block}
 h3.sec{margin:14px 2px 4px}
-#elvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}
+#elvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}#wlvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}
 .emode{text-align:center;font-weight:700;color:#4a5090;margin:4px 0 6px;min-height:22px}
 .eshow{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
 .eask{font-size:22px;font-weight:800;color:#2b2f55;text-align:center}
@@ -199,7 +199,8 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <button class="tile" id="goLib">📚<b>Bibliothèque</b><span id="libCount">Mes mélodies</span></button>
     <button class="tile" id="goClassic">🎻<b>Répertoire</b><span>Mélodies célèbres</span></button>
     <button class="tile" id="goGam">🎼<b>Bibliogamme</b><span>Gammes à transposer</span></button>
-    <button class="tile" id="goEar">👂<b>Intervalles</b><span id="earInfo">Jeu d’écoute</span></button>
+    <button class="tile" id="goEar">👂<b>Intervalles à l’oreille</b><span id="earInfo">Jeu d’écoute</span></button>
+    <button class="tile" id="goEarw">✍️<b>Intervalles à écrire</b><span id="earwInfo">Écoute et écris</span></button>
     <button class="tile wide" id="goBackup">💾<div><b>Sauvegarde</b><span>Exporter / importer un fichier</span></div></button>
     <button class="tile wide" id="goRew">🏅<div><b>Récompenses</b><span id="rewInfo"></span></div></button>
   </div>
@@ -230,7 +231,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 </section>
 
 <section id="ear" class="screen">
-  <header><button class="back" id="backEar">◀ Retour</button><h2>Intervalles</h2><span class="pill" id="exp"></span></header>
+  <header><button class="back" id="backEar">◀ Retour</button><h2>Intervalles à l’oreille</h2><span class="pill" id="exp"></span></header>
   <div id="epick">
     <div class="hint" style="margin-top:0">Écoute deux notes et trouve l’intervalle qui les sépare. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div class="row gopts"><span>Instrument :</span><select class="msel" id="eInst"></select></div>
@@ -242,6 +243,22 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <div class="eshow" id="eshow"></div>
     <div class="ebtns" id="ebtns"></div>
     <button class="enext" id="enext" hidden>Suivant ▶</button>
+  </div>
+</section>
+
+<section id="earw" class="screen">
+  <header><button class="back" id="backEarw">◀ Retour</button><h2>Intervalles à écrire</h2><span class="pill" id="wexp"></span></header>
+  <div id="wpick">
+    <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, écoute-la, puis valide. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
+    <div class="row gopts"><span>Instrument :</span><select class="msel" id="wInst"></select></div>
+    <div id="wlvlGrid"></div>
+  </div>
+  <div id="wplay" hidden>
+    <div class="gstat"><span class="pill" id="wprog">1 / 10</span><span class="pill" id="wstreak">🔥 0</span><button class="gchip" id="wReplay">🔁 Réécouter</button></div>
+    <div class="emode" id="wmode"></div>
+    <div class="eshow" id="wshow"></div>
+    <button class="enext" id="wvalide" hidden>Valider ✓</button>
+    <button class="enext" id="wnext" hidden>Suivant ▶</button>
   </div>
 </section>
 
@@ -1403,6 +1420,8 @@ function renderMenu(){
   $('libCount').textContent=lib.length?lib.length+(lib.length>1?' mélodies':' mélodie'):'Mes mélodies';
   const im=p.imedals||{},ni_=Object.keys(im).length;
   $('earInfo').textContent=ni_?ni_+(ni_>1?' médailles':' médaille'):'Jeu d’écoute';
+  const wm=p.wmedals||{},wn_=Object.keys(wm).length;
+  $('earwInfo').textContent=wn_?wn_+(wn_>1?' médailles':' médaille'):'Écoute et écris';
   $('rewInfo').textContent=Object.keys(p.badges).length+' / '+BADGES.length+' trophées · '+(Object.keys(p.medals).length+Object.keys(p.imedals||{}).length)+' médailles';
 }
 function openPlayers(){
@@ -1726,6 +1745,129 @@ $('ebtns').addEventListener('click',e=>{const b=e.target.closest('.eb');if(b&&!b
 $('eReplay').onclick=()=>eplayQ();
 $('enext').onclick=()=>eNext();
 
+/* ============ Intervalles à écrire ============ */
+const EARW={inst:'piano'};
+try{const o=JSON.parse(localStorage.getItem('solfege.earw.v1')||'null');if(o&&INSTR[o.inst])EARW.inst=o.inst;}catch(e){}
+const saveEarw=()=>{try{localStorage.setItem('solfege.earw.v1',JSON.stringify(EARW));}catch(e){}};
+const IW=()=>{const p=P();p.wmedals=p.wmedals||{};p.wbest=p.wbest||{};return p;};
+const wUnlocked=li=>li===0||!!IW().wmedals[li-1];
+const W={on:false,li:0,q:0,first:0,miss:0,streak:0,maxStreak:0,cur:null,tries:0,done:false,last:null,nextT:0,placed:null};
+function wpick(L){
+  const modes=L.modes.filter(m=>m!=='harm');if(!modes.length)modes.push('up');
+  for(let g=0;g<80;g++){
+    const q=pickQuestion({...L,modes});
+    if(!q||q.alt!==0)continue;
+    if(q.n1.s<MINS||q.n1.s>MAXN||q.n2.s<MINS||q.n2.s>MAXN)continue;
+    if(W.last&&g<70&&W.last.i===q.i&&W.last.n1.s===q.n1.s)continue;
+    return q;
+  }
+  return pickQuestion({...L,modes:['up']});
+}
+function wplayQ(){
+  const q=W.cur;if(!q)return;
+  if(playing)stop();stopLP();gamStop();stopAudio();
+  scheduleVoices([{n:[{...q.n1},{...q.n2}],off:0,mute:false,inst:EARW.inst}],92,0,()=>{},()=>{});
+}
+function wRender(){
+  const q=W.cur;if(!q)return;
+  const items=[{...q.n1,x:60,hi:!W.done}];
+  const labels=[NAMES[ni(q.n1.s)],''];
+  if(W.done){items.push({...q.n2,x:140});labels[1]=NAMES[ni(q.n2.s)];}
+  else if(W.placed!=null){items.push({s:W.placed,d:2,x:140});labels[1]=NAMES[ni(W.placed)];}
+  const msg=W.done?'<div class=\"eok\">✅ '+INTV[q.i]+'</div>':(W.tries?'<div class=\"eask\">🤔 Pas ça… touche la portée et retente</div>':'<div class=\"eask\">✍️ Touche la portée pour poser la note</div>');
+  $('wshow').innerHTML=msg+staffHTML(items,labels);
+  drawClefsIn($('wshow'));
+}
+function wStats(){$('wstreak').textContent='🔥 '+W.streak;}
+function wValidate(){
+  if(!W.on||W.done||W.placed==null)return;
+  const q=W.cur;
+  if(W.placed===q.n2.s){
+    W.done=true;
+    if(W.tries===0){W.first++;W.streak++;W.maxStreak=Math.max(W.maxStreak,W.streak);}
+    wRender();wStats();wplayQ();
+    $('wvalide').hidden=true;$('wnext').hidden=false;$('wnext').textContent=W.q>=EROUND?'Résultat ▶':'Suivant ▶';
+    W.nextT=setTimeout(wNext,W.tries===0?2100:2800);
+  }else{
+    W.tries++;W.miss++;W.streak=0;wStats();
+    W.placed=null;wRender();$('wvalide').hidden=true;
+    wplayQ();
+  }
+}
+function wNext(){
+  clearTimeout(W.nextT);
+  if(W.q>=EROUND){wEnd();return;}
+  W.cur=wpick(ELEV[W.li]);W.last=W.cur;W.tries=0;W.done=false;W.q++;W.placed=null;
+  $('wprog').textContent=W.q+' / '+EROUND;
+  $('wmode').textContent=EMODE[W.cur.mode];
+  $('wvalide').hidden=true;$('wnext').hidden=true;
+  wRender();
+  setTimeout(wplayQ,250);
+}
+function wStart(li){W.on=true;W.li=li;W.q=0;W.first=0;W.miss=0;W.streak=0;W.maxStreak=0;W.last=null;wStats();wNext();}
+function wStop(){W.on=false;clearTimeout(W.nextT);if(typeof stopAudio==='function')stopAudio();}
+function wEnd(){
+  W.on=false;clearTimeout(W.nextT);
+  const li=W.li,f=W.first,p=IW();
+  const medal=f>=9?'or':f>=8?'argent':f>=6?'bronze':null;
+  const xp=f*3+(EROUND-f)+(medal?{bronze:10,argent:20,or:40}[medal]:0);
+  const wasLocked=li+1<ELEV.length&&!p.wmedals[li];
+  const prev=p.wmedals[li];
+  if(medal&&(!prev||MED_RANK[medal]>MED_RANK[prev]))p.wmedals[li]=medal;
+  if(f>(p.wbest[li]||0))p.wbest[li]=f;
+  const up=addXP(xp),won=checkBadges();saveProg();
+  const hasNext=!!medal&&li+1<ELEV.length;
+  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
+   +`<ul><li>Du premier coup : <b>${f} / ${EROUND}</b></li><li>Erreurs : <b>${W.miss}</b> · Meilleure série : <b>🔥 ${W.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
+  if(!medal)h+=`<p>Il faut 6 notes justes du premier coup pour la médaille de bronze.</p>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 Niveau ${li+2} débloqué !</div>`;
+  if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
+  won.forEach(b=>h+=`<div class='new'>${b.ic} Nouvelle médaille : ${b.n}</div>`);
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>↺ Rejouer</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">Niveau suivant ▶</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>Choisir un niveau</button></div>`;
+  $('rbox').innerHTML=h;$('rmodal').hidden=false;
+  $('rAgain').onclick=()=>{$('rmodal').hidden=true;wStart(li);};
+  if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='ecrire-'+(li+1);};
+  $('rMenu').onclick=()=>{$('rmodal').hidden=true;location.hash='ecrire';};
+}
+function renderEarwPick(){
+  const p=IW();
+  $('wexp').textContent='⭐ '+p.xp+' XP';
+  $('wlvlGrid').innerHTML=ELEV.map((L,i)=>{
+    const ok=wUnlocked(i),m=p.wmedals[i];
+    return `<button class='lvl${ok?'':' lock'}' data-l='${i}'><span class='num'>${i+1}</span><div><b>${esc(L.n)}</b><small>${ok?esc(L.sub)+(p.wbest[i]!=null?' · record '+p.wbest[i]+'/'+EROUND:''):'Obtiens une médaille au niveau '+i}</small></div><span class='med'>${m?MED_IC[m]:(ok?'':'🔒')}</span></button>`;
+  }).join('');
+  $('wInst').value=EARW.inst;
+}
+function showEarw(lv){
+  if(lv===null||!wUnlocked(lv)){
+    wStop();$('wpick').hidden=false;$('wplay').hidden=true;$('wexp').hidden=false;renderEarwPick();
+  }else{
+    $('wpick').hidden=true;$('wplay').hidden=false;$('wexp').hidden=true;
+    initAudio();if(ctx)loadInstr(EARW.inst);
+    if(!W.on||W.li!==lv)wStart(lv);
+  }
+}
+Object.keys(INSTR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=INSTR[k].n;$('wInst').appendChild(o);});
+$('wInst').onchange=e=>{EARW.inst=e.target.value;saveEarw();initAudio();if(ctx)loadInstr(EARW.inst);};
+$('wlvlGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.lvl');if(!b)return;
+  const i=+b.dataset.l;
+  if(!wUnlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  initAudio();location.hash='ecrire-'+i;
+});
+$('wshow').addEventListener('click',e=>{
+  if(!W.on||W.done)return;
+  const svg=e.target.closest('svg');if(!svg)return;
+  const r=svg.getBoundingClientRect();
+  const y=(e.clientY-r.top)*(SS_H/r.height);
+  W.placed=stepFromY(y);
+  wRender();$('wvalide').hidden=false;
+  scheduleVoices([{n:[{s:W.placed,d:2}],off:0,mute:false,inst:EARW.inst}],92,0,()=>{},()=>{});
+});
+$('wvalide').onclick=wValidate;
+$('wReplay').onclick=()=>wplayQ();
+$('wnext').onclick=()=>wNext();
+
 
 /* =====================================================================
    Sauvegarde dans un fichier (à garder compatible avec toutes les versions futures)
@@ -1775,7 +1917,7 @@ $('bFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);};
 /* =====================================================================
    Navigation
    ===================================================================== */
-const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear'];
+const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw'];
 function route(){
   const h=location.hash;let m;
   if(h==='#portee')return {scr:'staffScreen'};
@@ -1784,6 +1926,7 @@ function route(){
   if(h==='#recompenses')return {scr:'rew'};
   if(h==='#gammes')return {scr:'gam'};
   if((m=h.match(/^#oreille(?:-(\d+))?$/)))return {scr:'ear',lv:m[1]!==undefined?+m[1]:null};
+  if((m=h.match(/^#ecrire(?:-(\d+))?$/)))return {scr:'earw',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#jeu(?:-(\d+))?$/)))return {scr:'game',lv:m[1]!==undefined?+m[1]:null};
   return {scr:'menu'};
 }
@@ -1794,6 +1937,7 @@ function show(){
   if(r.scr!=='game'){gameStop();micStop();}
   if(r.scr!=='gam')gamStop();
   if(r.scr!=='ear')earStop();
+  if(r.scr!=='earw')wStop();
   SCREENS.forEach(id=>$(id).classList.toggle('on',id===r.scr));
   touchDay();
   if(r.scr==='menu')renderMenu();
@@ -1804,12 +1948,13 @@ function show(){
   if(r.scr==='game')showGame(r.lv);
   if(r.scr==='gam')renderGam();
   if(r.scr==='ear')showEar(r.lv);
+  if(r.scr==='earw')showEarw(r.lv);
 }
 const go=h=>()=>{initAudio();location.hash=h;};
 $('goStaff').onclick=go('portee');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
-$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goRew').onclick=go('recompenses');
+$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goRew').onclick=go('recompenses');
 const back=()=>{if(location.hash)history.back();else show();};
-['back','backLib','backClassic','backRew','backGame','backGam','backEar'].forEach(id=>$(id).onclick=back);
+['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw'].forEach(id=>$(id).onclick=back);
 addEventListener('hashchange',show);
 addEventListener('resize',()=>{if(location.hash==='#portee')render();});
 drawClef($('clef'),true,'sol');
