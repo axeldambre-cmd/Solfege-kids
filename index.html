@@ -89,6 +89,15 @@ label.names{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13
 #wshow .sscroll svg{height:247px;width:auto}
 #wshow .sstaff{margin:0;background:transparent}
 #wshow svg{touch-action:none}
+#mDots{display:flex;gap:12px;justify-content:center;margin:18px 0}
+#mDots span{width:24px;height:24px;border-radius:50%;background:#d3d7ee;display:inline-block;transition:transform .08s}
+#mDots span.on{background:#f5a000;transform:scale(1.3)}
+.rgrid{display:flex;flex-direction:column;gap:10px}
+.ropt{background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.ropt.good{outline:3px solid #238a4a}
+.ropt.bad{opacity:.45}
+.ricons{display:flex;gap:2px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ricons svg{width:26px;height:30px}
 h3.sec{margin:14px 2px 4px}
 #elvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}#wlvlGrid{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 0 16px}
 .emode{text-align:center;font-weight:700;color:#4a5090;margin:4px 0 6px;min-height:22px}
@@ -206,6 +215,8 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <button class="tile" id="goGam">🎼<b>Bibliogamme</b><span>Gammes à transposer</span></button>
     <button class="tile" id="goEar">👂<b>Intervalles à l’oreille</b><span id="earInfo">Jeu d’écoute</span></button>
     <button class="tile" id="goEarw">✍️<b>Intervalles à écrire</b><span id="earwInfo">Écoute et écris</span></button>
+    <button class="tile" id="goMetro">⏱️<b>Métronome</b><span>Tempo et pulsation</span></button>
+    <button class="tile" id="goRythm">🥁<b>Dictée rythmique</b><span>Retrouve le rythme entendu</span></button>
     <button class="tile wide" id="goBackup">💾<div><b>Sauvegarde</b><span>Exporter / importer un fichier</span></div></button>
     <button class="tile wide" id="goRew">🏅<div><b>Récompenses</b><span id="rewInfo"></span></div></button>
   </div>
@@ -266,6 +277,31 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <div class="eshow" id="wshow"></div>
     <button class="enext" id="wvalide" hidden>Valider ✓</button>
     <button class="enext" id="wnext" hidden>Suivant ▶</button>
+  </div>
+</section>
+
+<section id="metro" class="screen">
+  <header><button class="back" id="backMetro">◀ Menu</button><h2>Métronome</h2></header>
+  <div class="hint" style="margin-top:0">Règle le tempo et le nombre de temps par mesure, puis lance. Le premier temps de chaque mesure est accentué.</div>
+  <div id="mBpmv" style="text-align:center;font-size:60px;font-weight:800;color:#2b2f55">90</div>
+  <div class="tempo" style="justify-content:center">🐢<input type="range" id="mBpm" min="40" max="208" step="1" value="90">🐇</div>
+  <div class="row gopts" style="justify-content:center"><span>Temps par mesure :</span><select class="msel" id="mBeats"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="6">6</option></select></div>
+  <div id="mDots"></div>
+  <button class="enext" id="mToggle">▶ Démarrer</button>
+  <button class="enext" id="mTap" style="background:#fff;color:#2b2f55;box-shadow:inset 0 0 0 2px #d3d7ee">👆 Tap tempo (tape en rythme)</button>
+</section>
+
+<section id="rythme" class="screen">
+  <header><button class="back" id="backRythm">◀ Retour</button><h2>Dictée rythmique</h2><span class="pill" id="rxp"></span></header>
+  <div id="rchoix">
+    <div class="hint" style="margin-top:0">Écoute le rythme joué et trouve la proposition identique. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
+    <div id="rlvlGrid"></div>
+  </div>
+  <div id="rjeu" hidden>
+    <div class="gstat"><span class="pill" id="rprog">1 / 10</span><span class="pill" id="rstreak">🔥 0</span><button class="gchip" id="rReplay">🔁 Réécouter</button></div>
+    <div class="eshow" id="rshow"></div>
+    <div class="rgrid" id="ropts"></div>
+    <button class="enext" id="rnext" hidden>Suivant ▶</button>
   </div>
 </section>
 
@@ -1939,6 +1975,176 @@ $('wMic').onclick=async()=>{
 };
 
 
+/* ============ Métronome ============ */
+const MET={bpm:90,beats:4,on:false,beat:0,next:0,timer:0,taps:[]};
+function mClickAt(t,accent){
+  if(!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='square';o.frequency.value=accent?1568:1046;
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(accent ? .45 : .28,t+.004);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.09);
+}
+function mDot(b){[...$('mDots').children].forEach((d,i)=>d.classList.toggle('on',i===b));}
+function mSchedule(){
+  if(!MET.on||!ctx)return;
+  while(MET.next<ctx.currentTime+.12){
+    const b=MET.beat,t=MET.next;
+    mClickAt(t,b===0);
+    setTimeout(()=>mDot(b),Math.max(0,(t-ctx.currentTime)*1000));
+    MET.next+=60/MET.bpm;MET.beat=(MET.beat+1)%MET.beats;
+  }
+}
+function metroStart(){
+  initAudio();if(!ctx){toast('Audio indisponible');return;}
+  if(ctx.state==='suspended')ctx.resume();
+  MET.on=true;MET.beat=0;MET.next=ctx.currentTime+.08;
+  $('mToggle').textContent='⏹ Arrêter';
+  clearInterval(MET.timer);MET.timer=setInterval(mSchedule,25);mSchedule();
+}
+function metroStop(){MET.on=false;clearInterval(MET.timer);const b=$('mToggle');if(b)b.textContent='▶ Démarrer';mDot(-1);}
+function renderMetro(){
+  $('mBpm').value=String(MET.bpm);$('mBpmv').textContent=String(MET.bpm);
+  $('mBeats').value=String(MET.beats);
+  $('mDots').innerHTML=Array.from({length:MET.beats},()=>'<span></span>').join('');
+  $('mToggle').textContent=MET.on?'⏹ Arrêter':'▶ Démarrer';
+}
+$('mBpm').oninput=e=>{MET.bpm=+e.target.value;$('mBpmv').textContent=String(MET.bpm);};
+$('mBeats').onchange=e=>{MET.beats=+e.target.value;MET.beat=0;renderMetro();};
+$('mToggle').onclick=()=>{if(MET.on)metroStop();else metroStart();};
+$('mTap').onclick=()=>{
+  const now=performance.now();
+  if(MET.taps.length&&now-MET.taps[MET.taps.length-1]>2000)MET.taps=[];
+  MET.taps.push(now);if(MET.taps.length>5)MET.taps.shift();
+  if(MET.taps.length>=2){
+    const iv=(MET.taps[MET.taps.length-1]-MET.taps[0])/(MET.taps.length-1);
+    MET.bpm=clamp(Math.round(60000/iv),40,208);
+    $('mBpm').value=String(MET.bpm);$('mBpmv').textContent=String(MET.bpm);
+  }
+};
+
+/* ============ Dictée rythmique ============ */
+const RROUND=10;
+const RLEV=[
+ {n:'Noires et blanches',sub:'Un rythme de 4 temps',durs:[1,2],dots:false,beats:4},
+ {n:'Avec les croches',sub:'Noires, blanches et croches',durs:[0,1,2],dots:false,beats:4},
+ {n:'Avec les pointées',sub:'Des rythmes plus variés',durs:[0,1,2],dots:true,beats:4},
+ {n:'Deux mesures',sub:'8 temps, tous les rythmes',durs:[0,1,2],dots:true,beats:8}
+];
+const IR=()=>{const p=P();p.rmedals=p.rmedals||{};p.rbest=p.rbest||{};return p;};
+const rUnlocked=li=>li===0||!!IR().rmedals[li-1];
+const R={on:false,li:0,q:0,first:0,miss:0,streak:0,maxStreak:0,cur:null,tries:0,done:false,nextT:0};
+function rgenSeq(L){
+  for(let g=0;g<60;g++){
+    const seq=[];let total=0;
+    while(total<L.beats){
+      const d=L.durs[Math.floor(Math.random()*L.durs.length)];
+      let b=DURS[d].b,p=false;
+      if(L.dots&&d<3&&Math.random()<.25){b*=1.5;p=true;}
+      if(total+b>L.beats)break;
+      seq.push({s:5,d,p});total+=b;
+    }
+    if(total===L.beats&&seq.length>=3)return seq;
+  }
+  return [{s:5,d:3}];
+}
+const rkey=s=>s.map(n=>n.d+(n.p?'p':'')).join(',');
+function rpickSeq(L){
+  const good=rgenSeq(L),opts=[good];let guard=0;
+  while(opts.length<3&&guard++<80){
+    const s=rgenSeq(L),k=rkey(s);
+    if(opts.every(o=>rkey(o)!==k))opts.push(s);
+  }
+  while(opts.length<3)opts.push(rgenSeq(L));
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+  return {opts,answer:opts.indexOf(good)};
+}
+function rPlay(){
+  const q=R.cur;if(!q)return;
+  if(playing)stop();stopLP();gamStop();stopAudio();
+  scheduleVoices([{n:q.opts[q.answer].map(n=>({...n})),off:0,mute:false,inst:'piano'}],84,0,()=>{},()=>{});
+}
+function rStats(){$('rstreak').textContent='🔥 '+R.streak;}
+function rNext(){
+  clearTimeout(R.nextT);
+  if(R.q>=RROUND){rEnd();return;}
+  R.cur=rpickSeq(RLEV[R.li]);R.tries=0;R.done=false;R.q++;
+  $('rprog').textContent=R.q+' / '+RROUND;
+  $('rshow').innerHTML='<div class=\"eask\">🥁 Quel est ce rythme ?</div>';
+  $('ropts').innerHTML=R.cur.opts.map((s,k)=>`<button class='ropt' data-k='${k}'><span class='ricons'>${s.map(n=>icon(n.d,!!n.p)).join('')}</span></button>`).join('');
+  $('rnext').hidden=true;
+  setTimeout(rPlay,300);
+}
+function rAnswer(k){
+  if(!R.on||R.done)return;
+  const q=R.cur,btn=$('ropts').querySelector(`[data-k='${k}']`);
+  if(k===q.answer){
+    R.done=true;
+    if(R.tries===0){R.first++;R.streak++;R.maxStreak=Math.max(R.maxStreak,R.streak);}
+    btn.classList.add('good');rStats();
+    $('ropts').querySelectorAll('.ropt').forEach(b=>b.disabled=true);
+    $('rnext').hidden=false;$('rnext').textContent=R.q>=RROUND?'Résultat ▶':'Suivant ▶';
+    R.nextT=setTimeout(rNext,R.tries===0?1800:2500);
+  }else{
+    R.tries++;R.miss++;R.streak=0;rStats();
+    btn.classList.add('bad');btn.disabled=true;
+    $('rshow').innerHTML='<div class=\"eask\">🤔 Pas ce rythme… réécoute</div>';
+    rPlay();
+  }
+}
+function rStart(li){R.on=true;R.li=li;R.q=0;R.first=0;R.miss=0;R.streak=0;R.maxStreak=0;rStats();rNext();}
+function rStop(){R.on=false;clearTimeout(R.nextT);if(typeof stopAudio==='function')stopAudio();}
+function rEnd(){
+  R.on=false;clearTimeout(R.nextT);
+  const li=R.li,f=R.first,p=IR();
+  const medal=f>=9?'or':f>=8?'argent':f>=6?'bronze':null;
+  const xp=f*3+(RROUND-f)+(medal?{bronze:10,argent:20,or:40}[medal]:0);
+  const wasLocked=li+1<RLEV.length&&!p.rmedals[li];
+  const prev=p.rmedals[li];
+  if(medal&&(!prev||MED_RANK[medal]>MED_RANK[prev]))p.rmedals[li]=medal;
+  if(f>(p.rbest[li]||0))p.rbest[li]=f;
+  const up=addXP(xp),won=checkBadges();saveProg();
+  const hasNext=!!medal&&li+1<RLEV.length;
+  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
+   +`<ul><li>Du premier coup : <b>${f} / ${RROUND}</b></li><li>Erreurs : <b>${R.miss}</b> · Meilleure série : <b>🔥 ${R.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
+  if(!medal)h+=`<p>Il faut 6 rythmes justes du premier coup pour la médaille de bronze.</p>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 Niveau ${li+2} débloqué !</div>`;
+  if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
+  won.forEach(b=>h+=`<div class='new'>${b.ic} Nouvelle médaille : ${b.n}</div>`);
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>↺ Rejouer</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">Niveau suivant ▶</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>Choisir un niveau</button></div>`;
+  $('rbox').innerHTML=h;$('rmodal').hidden=false;
+  $('rAgain').onclick=()=>{$('rmodal').hidden=true;rStart(li);};
+  if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='rythme-'+(li+1);};
+  $('rMenu').onclick=()=>{$('rmodal').hidden=true;location.hash='rythme';};
+}
+function renderRythmPick(){
+  const p=IR();
+  $('rxp').textContent='⭐ '+p.xp+' XP';
+  $('rlvlGrid').innerHTML=RLEV.map((L,i)=>{
+    const ok=rUnlocked(i),m=p.rmedals[i];
+    return `<button class='lvl${ok?'':' lock'}' data-l='${i}'><span class='num'>${i+1}</span><div><b>${esc(L.n)}</b><small>${ok?esc(L.sub)+(p.rbest[i]!=null?' · record '+p.rbest[i]+'/'+RROUND:''):'Obtiens une médaille au niveau '+i}</small></div><span class='med'>${m?MED_IC[m]:(ok?'':'🔒')}</span></button>`;
+  }).join('');
+}
+function showRythm(lv){
+  if(lv===null||!rUnlocked(lv)){
+    rStop();$('rchoix').hidden=false;$('rjeu').hidden=true;$('rxp').hidden=false;renderRythmPick();
+  }else{
+    $('rchoix').hidden=true;$('rjeu').hidden=false;$('rxp').hidden=true;
+    initAudio();
+    if(!R.on||R.li!==lv)rStart(lv);
+  }
+}
+$('rlvlGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.lvl');if(!b)return;
+  const i=+b.dataset.l;
+  if(!rUnlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  initAudio();location.hash='rythme-'+i;
+});
+$('ropts').addEventListener('click',e=>{const b=e.target.closest('.ropt');if(b&&!b.disabled)rAnswer(+b.dataset.k);});
+$('rReplay').onclick=()=>rPlay();
+$('rnext').onclick=()=>rNext();
+
 /* =====================================================================
    Sauvegarde dans un fichier (à garder compatible avec toutes les versions futures)
    Format : {app:'solfege', format:1, appVersion, date, data:{prog, lib, draft}}
@@ -1987,7 +2193,7 @@ $('bFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);};
 /* =====================================================================
    Navigation
    ===================================================================== */
-const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw'];
+const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','rythme'];
 function route(){
   const h=location.hash;let m;
   if(h==='#portee')return {scr:'staffScreen'};
@@ -1997,6 +2203,8 @@ function route(){
   if(h==='#gammes')return {scr:'gam'};
   if((m=h.match(/^#oreille(?:-(\d+))?$/)))return {scr:'ear',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#ecrire(?:-(\d+))?$/)))return {scr:'earw',lv:m[1]!==undefined?+m[1]:null};
+  if(h==='#metronome')return {scr:'metro'};
+  if((m=h.match(/^#rythme(?:-(\d+))?$/)))return {scr:'rythme',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#jeu(?:-(\d+))?$/)))return {scr:'game',lv:m[1]!==undefined?+m[1]:null};
   return {scr:'menu'};
 }
@@ -2008,6 +2216,8 @@ function show(){
   if(r.scr!=='gam')gamStop();
   if(r.scr!=='ear')earStop();
   if(r.scr!=='earw')wStop();
+  if(r.scr!=='metro')metroStop();
+  if(r.scr!=='rythme')rStop();
   SCREENS.forEach(id=>$(id).classList.toggle('on',id===r.scr));
   touchDay();
   if(r.scr==='menu')renderMenu();
@@ -2019,12 +2229,14 @@ function show(){
   if(r.scr==='gam')renderGam();
   if(r.scr==='ear')showEar(r.lv);
   if(r.scr==='earw')showEarw(r.lv);
+  if(r.scr==='metro')renderMetro();
+  if(r.scr==='rythme')showRythm(r.lv);
 }
 const go=h=>()=>{initAudio();location.hash=h;};
 $('goStaff').onclick=go('portee');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
-$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goRew').onclick=go('recompenses');
+$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goRythm').onclick=go('rythme');$('goRew').onclick=go('recompenses');
 const back=()=>{if(location.hash)history.back();else show();};
-['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw'].forEach(id=>$(id).onclick=back);
+['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backRythm'].forEach(id=>$(id).onclick=back);
 addEventListener('hashchange',show);
 addEventListener('resize',()=>{if(location.hash==='#portee')render();});
 drawClef($('clef'),true,'sol');
