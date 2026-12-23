@@ -1525,7 +1525,14 @@ const GAMMES=[
  {g:'Arpèges',id:'arM',n:'Arpège majeur',p:[0,4,7]},
  {id:'arm',n:'Arpège mineur',p:[0,3,7]},
  {id:'ar7',n:'Arpège de septième de dominante',p:[0,4,7,10]},
- {id:'arD',n:'Arpège diminué',p:[0,3,6,9]}
+ {id:'arD',n:'Arpège diminué',p:[0,3,6,9]},
+ {g:'Arpèges (suite)',id:'arM7',n:'Arpège majeur 7',p:[0,4,7,11]},
+ {id:'arm7',n:'Arpège mineur 7',p:[0,3,7,10]},
+ {id:'ar5',n:'Arpège de quinte (sans tierce)',p:[0,7]},
+ {id:'ard7',n:'Arpège diminué 7',p:[0,3,6,9]},
+ {g:'Gammes du monde',id:'hira',n:'Hirajoshi (Japon)',p:[0,2,3,7,8]},
+ {id:'in',n:'Gamme japonaise « in »',p:[0,1,5,7,8]},
+ {id:'git',n:'Gitan (double harmonique majeure)',p:[0,1,4,5,7,8,11]}
 ];
 const GAM={root:0,back:false,bpm:100,inst:'piano'};
 try{const o=JSON.parse(localStorage.getItem('solfege.gam.v1')||'null');if(o){GAM.root=Math.min(13,o.root|0);GAM.back=!!o.back;GAM.bpm=o.bpm||100;GAM.inst=INSTR[o.inst]?o.inst:'piano';}}catch(e){}
