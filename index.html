@@ -494,7 +494,7 @@ function checkBadges(){
   if(won.length){saveProg();}
   return won;
 }
-function badgeToast(won){if(won.length)toast('🏅 ${tr('newBadge')}'+won.map(b=>b.ic+' '+b.n).join(', '));}
+function badgeToast(won){if(won.length)toast(`🏅 ${tr('newBadge')}`+won.map(b=>b.ic+' '+b.n).join(', '));}
 /* ajoute de l'expérience ; renvoie le nouveau niveau si on en a gagné un */
 function addXP(n){
   const p=P(),a=lvl(p.xp).n;p.xp+=n;const b=lvl(p.xp);saveProg();
@@ -1325,7 +1325,7 @@ function gEnd(){
   if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class="new">🎉 Niveau ${up.n} : ${up.title}</div>`;
   won.forEach(b=>h+=`<div class="new">${b.ic} ${tr('newBadge')}${b.n}</div>`);
-  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?'<button class="sm ok" id="rNext">${tr('nextLevel')}</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
+  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?`<button class="sm ok" id="rNext">${tr('nextLevel')}</button>`:''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;gameStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='jeu-'+(li+1);gameStart(li+1);};
@@ -1782,7 +1782,7 @@ function eEnd(){
   if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class="new">🎉 Niveau ${up.n} : ${up.title}</div>`;
   won.forEach(b=>h+=`<div class="new">${b.ic} ${tr('newBadge')}${b.n}</div>`);
-  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?'<button class="sm ok" id="rNext">${tr('nextLevel')}</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
+  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?`<button class="sm ok" id="rNext">${tr('nextLevel')}</button>`:''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;eStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='oreille-'+(li+1);eStart(li+1);};
@@ -1902,7 +1902,7 @@ function wEnd(){
   if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
   won.forEach(b=>h+=`<div class='new'>${b.ic} ${tr('newBadge')}${b.n}</div>`);
-  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?`<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>`:''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;wStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='ecrire-'+(li+1);};
@@ -2126,7 +2126,7 @@ function rEnd(){
   if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
   won.forEach(b=>h+=`<div class='new'>${b.ic} ${tr('newBadge')}${b.n}</div>`);
-  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?`<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>`:''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;rStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='rythme-'+(li+1);};
@@ -2215,11 +2215,11 @@ const DICT={
 fr:{options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
 staff:'Portée libre',staffSub:'Pose des notes, écoute',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
 myMelodies:'Mes mélodies',melody:'mélodie',melodies:'mélodies',medal:'médaille',medals:'médailles',trophies:'trophées',earGame:'Jeu d’écoute',earwGame:'Écoute et écris',level:'Niveau',
-next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:tr('almost'),firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'${tr('newBadge')}',toLow:' vers le grave',toHigh:' vers l’aigu'},
+next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:'Presque ! Réessaie',firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'Nouveau badge : ',toLow:' vers le grave',toHigh:' vers l’aigu'},
 en:{options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
 staff:'Free staff',staffSub:'Place notes, listen',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
 myMelodies:'My melodies',melody:'melody',melodies:'melodies',medal:'medal',medals:'medals',trophies:'trophies',earGame:'Listening game',earwGame:'Listen and write',level:'Level',
-next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}}};
+next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}};
 const tr=k=>(DICT[I18N.lang]&&DICT[I18N.lang][k])||DICT.fr[k]||k;
 const NAMES_FR=['Do','Ré','Mi','Fa','Sol','La','Si'],NAMES_EN=['C','D','E','F','G','A','B'];
 const PC_FR=['Do','Do♯','Ré','Ré♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'],PC_EN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
