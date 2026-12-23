@@ -211,36 +211,6 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 .diapnotes button{background:#fff;color:#2b2f55;border:3px solid transparent;border-radius:14px;padding:12px 4px;font-size:17px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .diapnotes button.on{background:#3b4a8c;color:#fff;border-color:#3b4a8c}
 .diaptoggle{font-size:24px;padding:18px}
-
-/* capture de partition : prototype photo + transcription guidée */
-#capture{align-items:center}
-#capture header{width:100%}
-.capbox{width:min(520px,94vw);display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
-.capbox .enext{width:100%}
-.capsecondary{background:#fff!important;color:#2b2f55!important;box-shadow:inset 0 0 0 2px #d3d7ee!important}
-.capimagewrap{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#17182b;touch-action:none;user-select:none;-webkit-user-select:none}
-.capimagewrap img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
-#capCropRect{position:absolute;border:2px solid #ffd33d;box-shadow:0 0 0 999px rgba(15,18,35,.58);touch-action:none;cursor:move}
-#capCropRect i{position:absolute;width:30px;height:30px;border-radius:50%;background:#ffd33d;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35);touch-action:none}
-#capCropRect i[data-h="nw"]{left:-16px;top:-16px}#capCropRect i[data-h="ne"]{right:-16px;top:-16px}
-#capCropRect i[data-h="sw"]{left:-16px;bottom:-16px}#capCropRect i[data-h="se"]{right:-16px;bottom:-16px}
-#capMarks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.capmark{position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#3b4a8c;color:#fff;border:2px solid #fff;font-size:13px;font-weight:800;box-shadow:0 2px 5px rgba(0,0,0,.35)}
-.capmark.calib{background:#f5a000;color:#17182b;font-size:11px;text-transform:uppercase}
-.capline{position:absolute;left:0;right:0;height:2px;background:#ffd33d;box-shadow:0 1px 3px rgba(0,0,0,.5)}
-#capInstruction{padding:10px 12px;border-radius:14px;background:#e8ebff;color:#2b2f55;font-weight:700;font-size:14px;text-align:center}
-#capNoteTools{display:flex;flex-direction:column;gap:8px}
-#capDurs{display:flex;gap:6px}
-#capDurs .dur{min-width:0;padding:5px 2px}
-#capDurs .dur svg{height:30px;width:28px}
-#capDotBtn.on{background:#e8ebff;outline:3px solid #3b4a8c}
-#capPreview{width:100%;overflow:hidden}
-#capPreview .sstaff{margin:0}
-#capPreview .sscroll{max-width:100%}
-#capCount{text-align:center;font-weight:800;color:#3b4a8c;min-height:20px}
-.caprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.caprow .sm{flex:1;min-width:120px}
-.caprow label{font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -250,7 +220,6 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
   <button class="pbadge" id="pbadge"></button>
   <div class="tiles">
     <button class="tile" id="goStaff">🎹<b data-i18n="staff">Portée libre</b><span data-i18n="staffSub">Pose des notes, écoute</span></button>
-    <button class="tile" id="goCapture">📷<b data-i18n="capture">Capture partition</b><span data-i18n="captureSub">Photo et transcription guidée</span></button>
     <button class="tile" id="goGame">🎯<b data-i18n="game">Quelle note ?</b><span data-i18n="gameSub">Jeu de reconnaissance</span></button>
     <button class="tile" id="goLib">📚<b data-i18n="lib">Bibliothèque</b><span id="libCount">Mes mélodies</span></button>
     <button class="tile" id="goClassic">🎻<b data-i18n="classic">Répertoire</b><span data-i18n="classicSub">Mélodies célèbres</span></button>
@@ -265,49 +234,6 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <button class="tile wide" id="goRew">🏅<div><b data-i18n="rew">Récompenses</b><span id="rewInfo"></span></div></button>
   </div>
   <p class="credit">Piano : Salamander Grand Piano, Alexander Holm · Autres instruments : Versilian Studios (VSO2) via tonejs-instruments · CC BY 3.0</p>
-</section>
-
-<section id="capture" class="screen">
-  <header><button class="back" id="backCapture">◀ Menu</button><h2 data-i18n="capture">Capture partition</h2></header>
-  <div class="capbox">
-    <div id="capStart">
-      <div class="hint" style="margin-top:0" data-i18n="capHint">Prototype : la reconnaissance automatique n’est pas encore intégrée. Prends une photo, cadre la portée, puis touche les notes pour les transcrire dans l’appli.</div>
-      <button class="enext" id="capTake" data-i18n="capTake">📷 Prendre une photo</button>
-      <button class="enext capsecondary" id="capChoose" data-i18n="capChoose">🖼️ Choisir une image</button>
-      <div class="hint" data-i18n="capPhotoTips">Pour ce prototype : une partition imprimée, nette et à plat, une seule portée en clé de Sol, sans accords.</div>
-    </div>
-    <div id="capCrop" hidden>
-      <div class="hint" style="margin-top:0" data-i18n="capCropHint">Déplace le cadre avec le doigt et utilise les quatre poignées pour ne garder qu’une seule portée.</div>
-      <div class="capimagewrap" id="capCropWrap">
-        <img id="capCropImg" alt="Partition à recadrer" draggable="false">
-        <div id="capCropRect"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
-      </div>
-      <button class="enext" id="capUseCrop" data-i18n="capUseCrop">✓ Utiliser cette zone</button>
-      <button class="enext capsecondary" id="capCropCancel" data-i18n="capCancel">Annuler</button>
-    </div>
-    <div id="capTranscribe" hidden>
-      <div id="capInstruction">1. Touche la ligne du bas de la portée.</div>
-      <div class="capimagewrap" id="capMarkWrap">
-        <img id="capMarkImg" alt="Partition à transcrire" draggable="false">
-        <div id="capMarks"></div>
-      </div>
-      <div class="caprow">
-        <button class="sm" id="capRecalib" data-i18n="capRecalib">↺ Recaler</button>
-        <button class="sm" id="capUndo" data-i18n="capUndo">↶ Dernière note</button>
-      </div>
-      <div id="capNoteTools" hidden>
-        <div class="caprow"><label data-i18n="capDuration">Durée :</label><label data-i18n="capAcc">Altération :</label><select class="msel" id="capAcc"><option value="" data-i18n="capNone">Aucune</option><option value="1">♯ Dièse</option><option value="-1">♭ Bémol</option><option value="0">♮ Bécarre</option></select></div>
-        <div id="capDurs"></div>
-        <button class="sm" id="capDotBtn"></button>
-      </div>
-      <div id="capCount"></div>
-      <div id="capPreview"></div>
-      <button class="enext" id="capOpen" data-i18n="capOpen">✎ Ouvrir dans la portée</button>
-      <button class="enext capsecondary" id="capReset" data-i18n="capReset">🔄 Nouvelle photo</button>
-    </div>
-  </div>
-  <input type="file" id="capCamera" accept="image/*" capture="environment" hidden>
-  <input type="file" id="capFile" accept="image/*" hidden>
 </section>
 
 <section id="lib" class="screen">
@@ -2351,11 +2277,11 @@ try{const o=JSON.parse(localStorage.getItem('solfege.i18n.v1')||'null');if(o){if
 const saveI18N=()=>{try{localStorage.setItem('solfege.i18n.v1',JSON.stringify(I18N));}catch(e){}};
 const DICT={
 fr:{diapason:'Diapason',diapasonSub:'Note de référence pour s’accorder',diapHint:'Choisis une note, son octave et un instrument. Le La 4 (440 Hz) est réglé par défaut.',octave:'Octave :',instrument:'Instrument :',listenNote:'Écouter la note',stopNote:'Arrêter',options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
-staff:'Portée libre',staffSub:'Pose des notes, écoute',capture:'Capture partition',captureSub:'Photo et transcription guidée',capHint:'Prototype : la reconnaissance automatique n’est pas encore intégrée. Prends une photo, cadre la portée, puis touche les notes pour les transcrire dans l’appli.',capTake:'📷 Prendre une photo',capChoose:'🖼️ Choisir une image',capPhotoTips:'Pour ce prototype : une partition imprimée, nette et à plat, une seule portée en clé de Sol, sans accords.',capCropHint:'Déplace le cadre avec le doigt et utilise les quatre poignées pour ne garder qu’une seule portée.',capUseCrop:'✓ Utiliser cette zone',capCancel:'Annuler',capCalibBottom:'1. Touche la ligne du bas de la portée (Mi 4).',capCalibTop:'2. Touche la ligne du haut de la portée (Fa 5).',capTapNotes:'3. Choisis la durée, puis touche chaque note de gauche à droite.',capDuration:'Durée :',capAcc:'Altération :',capNone:'Aucune',capDot:'Pointée',capRecalib:'↺ Recaler',capUndo:'↶ Dernière note',capOpen:'✎ Ouvrir dans la portée',capReset:'🔄 Nouvelle photo',capEmpty:'Les notes apparaîtront ici, en couleur, au fur et à mesure.',capBadImage:'Impossible de lire cette image.',capCalibError:'Les deux repères sont trop proches. Recommencer le calage.',capCalibOrder:'La ligne du haut doit être au-dessus de la ligne du bas.',capOrder:'Touche les notes de gauche à droite.',capResetConfirm:'Commencer une nouvelle photo ?',capResetMsg:'La photo et les notes saisies seront effacées.',capRecalibMsg:'Le calage et les notes saisies seront effacés.',capDefaultName:'Partition capturée',capNote:'note',capNotes:'notes',capMarkBottom:'Bas',capMarkTop:'Haut',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
+staff:'Portée libre',staffSub:'Pose des notes, écoute',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
 myMelodies:'Mes mélodies',melody:'mélodie',melodies:'mélodies',medal:'médaille',medals:'médailles',trophies:'trophées',earGame:'Jeu d’écoute',earwGame:'Écoute et écris',level:'Niveau',
 next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:'Presque ! Réessaie',firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'Nouveau badge : ',toLow:' vers le grave',toHigh:' vers l’aigu'},
 en:{diapason:'Tuning note',diapasonSub:'Reference pitch for tuning',diapHint:'Choose a note, its octave and an instrument. A 4 (440 Hz) is selected by default.',octave:'Octave:',instrument:'Instrument:',listenNote:'Play note',stopNote:'Stop',options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
-staff:'Free staff',staffSub:'Place notes, listen',capture:'Score capture',captureSub:'Photo and guided transcription',capHint:'Prototype: automatic recognition is not included yet. Take a photo, crop the staff, then tap the notes to transcribe them into the app.',capTake:'📷 Take a photo',capChoose:'🖼️ Choose an image',capPhotoTips:'For this prototype: a sharp, flat, printed score, one treble-clef staff, no chords.',capCropHint:'Drag the frame and use the four handles to keep only one staff.',capUseCrop:'✓ Use this area',capCancel:'Cancel',capCalibBottom:'1. Tap the bottom staff line (E 4).',capCalibTop:'2. Tap the top staff line (F 5).',capTapNotes:'3. Choose a duration, then tap each note from left to right.',capDuration:'Duration:',capAcc:'Accidental:',capNone:'None',capDot:'Dotted',capRecalib:'↺ Calibrate',capUndo:'↶ Last note',capOpen:'✎ Open in the staff',capReset:'🔄 New photo',capEmpty:'Notes will appear here in color as you tap them.',capBadImage:'This image could not be read.',capCalibError:'The two markers are too close. Please calibrate again.',capCalibOrder:'The top line must be above the bottom line.',capOrder:'Tap the notes from left to right.',capResetConfirm:'Start a new photo?',capResetMsg:'The photo and entered notes will be erased.',capRecalibMsg:'Calibration and entered notes will be erased.',capDefaultName:'Captured score',capNote:'note',capNotes:'notes',capMarkBottom:'Bottom',capMarkTop:'Top',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
+staff:'Free staff',staffSub:'Place notes, listen',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
 myMelodies:'My melodies',melody:'melody',melodies:'melodies',medal:'medal',medals:'medals',trophies:'trophies',earGame:'Listening game',earwGame:'Listen and write',level:'Level',
 next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}};
 const tr=k=>(DICT[I18N.lang]&&DICT[I18N.lang][k])||DICT.fr[k]||k;
@@ -2394,133 +2320,10 @@ $('optNotes').onchange=e=>{I18N.notes=e.target.value==='en'?'en':'fr';saveI18N()
 $('optName').onclick=()=>{ask({title:tr('namePrompt'),input:P().name,ok:tr('ok')},v=>{const name=(v||'').trim();if(name){P().name=name;saveProg();renderMenu();renderOptions();}});};
 $('optReset').onclick=()=>{ask({title:tr('resetConfirm'),msg:tr('resetConfirmMsg'),ok:tr('resetConfirm'),danger:true},()=>{PROG.players[PROG.cur]=mkPlayer(P().name);saveProg();renderOptions();renderMenu();toast(tr('done'));});};
 $('optResetAll').onclick=()=>{ask({title:tr('resetAllConfirm'),msg:tr('resetAllHint'),ok:tr('resetAll'),danger:true},()=>{Object.keys(localStorage).filter(k=>k.indexOf('solfege')===0).forEach(k=>localStorage.removeItem(k));location.reload();});};
-/* =====================================================================
-   Capture partition : photo, recadrage et transcription guidée
-   ===================================================================== */
-const CAP={stage:'start',source:null,crop:{x:.04,y:.04,w:.92,h:.92},bottom:null,top:null,calibrated:false,notes:[],marks:[],dur:1,dot:false,acc:null};
-let capDrag=null;
-function capClearTranscription(){CAP.bottom=null;CAP.top=null;CAP.calibrated=false;CAP.notes=[];CAP.marks=[];}
-function capShowStage(s){
-  CAP.stage=s;
-  $('capStart').hidden=s!=='start';$('capCrop').hidden=s!=='crop';$('capTranscribe').hidden=s!=='transcribe';
-  if(s==='crop')requestAnimationFrame(renderCapCrop);
-  if(s==='transcribe')capUpdateUI();
-}
-function capUpdateDur(){
-  document.querySelectorAll('#capDurs .dur[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===CAP.dur));
-  $('capDotBtn').classList.toggle('on',CAP.dot);
-}
-DURS.forEach((D,k)=>{
-  const b=document.createElement('button');b.className='dur';b.dataset.d=k;b.innerHTML=icon(k)+`<span>${D.n}</span>`;
-  b.onclick=()=>{CAP.dur=k;capUpdateDur();};$('capDurs').appendChild(b);
-});
-$('capDotBtn').innerHTML=icon(1,true)+'<span data-i18n="capDot">Pointée</span>';
-$('capDotBtn').onclick=()=>{CAP.dot=!CAP.dot;capUpdateDur();};
-$('capAcc').onchange=e=>{CAP.acc=e.target.value===''?null:+e.target.value;};
-function capStepAt(y){return clamp(Math.round(2+8*(CAP.bottom.y-y)/(CAP.bottom.y-CAP.top.y)),MINS,MAXN);}
-function capRenderMarks(){
-  let h='';
-  if(CAP.bottom)h+=`<i class="capline" style="top:${CAP.bottom.y*100}%"></i><span class="capmark calib" style="left:${CAP.bottom.x*100}%;top:${CAP.bottom.y*100}%">${esc(tr('capMarkBottom'))}</span>`;
-  if(CAP.top)h+=`<i class="capline" style="top:${CAP.top.y*100}%"></i><span class="capmark calib" style="left:${CAP.top.x*100}%;top:${CAP.top.y*100}%">${esc(tr('capMarkTop'))}</span>`;
-  CAP.marks.forEach((m,i)=>{h+=`<span class="capmark" style="left:${m.x*100}%;top:${m.y*100}%">${i+1}</span>`;});
-  $('capMarks').innerHTML=h;
-}
-function capRenderPreview(){
-  if(!CAP.notes.length){$('capPreview').innerHTML=`<div class="empty">${esc(tr('capEmpty'))}</div>`;return;}
-  const items=CAP.notes.map((n,i)=>({s:n.s,a:n.a,x:46+i*48}));
-  const labels=CAP.notes.map(n=>NAMES[ni(n.s)]+(n.a!==undefined?(ALT_CH[n.a]||''):''));
-  $('capPreview').innerHTML=staffHTML(items,labels,20,0);drawClefsIn($('capPreview'));
-}
-function capUpdateUI(){
-  $('capInstruction').textContent=!CAP.calibrated?(CAP.bottom?tr('capCalibTop'):tr('capCalibBottom')):tr('capTapNotes');
-  $('capNoteTools').hidden=!CAP.calibrated;
-  $('capUndo').disabled=!CAP.notes.length;$('capOpen').disabled=!CAP.notes.length;
-  $('capCount').textContent=CAP.notes.length?CAP.notes.length+' '+tr(CAP.notes.length>1?'capNotes':'capNote'):'';
-  capUpdateDur();capRenderMarks();capRenderPreview();
-}
-function capHardReset(){
-  CAP.source=null;CAP.crop={x:.04,y:.04,w:.92,h:.92};capClearTranscription();
-  $('capCropImg').removeAttribute('src');$('capMarkImg').removeAttribute('src');capShowStage('start');
-}
-function capLoad(file){
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onerror=()=>toast(tr('capBadImage'));
-  reader.onload=()=>{
-    const im=new Image();
-    im.onerror=()=>toast(tr('capBadImage'));
-    im.onload=()=>{
-      const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
-      if(!iw||!ih){toast(tr('capBadImage'));return;}
-      const f=Math.min(1,1600/Math.max(iw,ih)),c=document.createElement('canvas');
-      c.width=Math.max(1,Math.round(iw*f));c.height=Math.max(1,Math.round(ih*f));
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      CAP.source=c;CAP.crop={x:.04,y:.04,w:.92,h:.92};capClearTranscription();
-      $('capCropImg').src=c.toDataURL('image/jpeg',.92);capShowStage('crop');
-    };
-    im.src=reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-$('capTake').onclick=()=>{$('capCamera').value='';$('capCamera').click();};
-$('capChoose').onclick=()=>{$('capFile').value='';$('capFile').click();};
-$('capCamera').onchange=e=>capLoad(e.target.files[0]);$('capFile').onchange=e=>capLoad(e.target.files[0]);
-$('capCropCancel').onclick=capHardReset;
-function renderCapCrop(){
-  if(!CAP.source)return;const c=CAP.crop,r=$('capCropRect');
-  r.style.left=c.x*100+'%';r.style.top=c.y*100+'%';r.style.width=c.w*100+'%';r.style.height=c.h*100+'%';
-}
-$('capCropRect').addEventListener('pointerdown',e=>{
-  e.preventDefault();capDrag={id:e.pointerId,x:e.clientX,y:e.clientY,c:{...CAP.crop},h:e.target.dataset.h||'move'};
-  try{$('capCropRect').setPointerCapture(e.pointerId);}catch(_){}
-});
-$('capCropRect').addEventListener('pointermove',e=>{
-  if(!capDrag||e.pointerId!==capDrag.id)return;const w=$('capCropWrap'),dx=(e.clientX-capDrag.x)/w.clientWidth,dy=(e.clientY-capDrag.y)/w.clientHeight,o=capDrag.c;
-  let c={...o};
-  if(capDrag.h==='move'){c.x=clamp(o.x+dx,0,1-o.w);c.y=clamp(o.y+dy,0,1-o.h);}
-  else{
-    let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,h=capDrag.h;
-    if(h.includes('w'))x0=clamp(x0+dx,0,x1-.1);if(h.includes('e'))x1=clamp(x1+dx,x0+.1,1);
-    if(h.includes('n'))y0=clamp(y0+dy,0,y1-.1);if(h.includes('s'))y1=clamp(y1+dy,y0+.1,1);
-    c={x:x0,y:y0,w:x1-x0,h:y1-y0};
-  }
-  CAP.crop=c;renderCapCrop();
-});
-const capDragEnd=()=>{capDrag=null;};
-$('capCropRect').addEventListener('pointerup',capDragEnd);$('capCropRect').addEventListener('pointercancel',capDragEnd);
-$('capUseCrop').onclick=()=>{
-  if(!CAP.source)return;const s=CAP.source,c=CAP.crop,sx=c.x*s.width,sy=c.y*s.height,sw=c.w*s.width,sh=c.h*s.height;
-  const f=Math.min(1,1400/Math.max(sw,sh)),out=document.createElement('canvas');out.width=Math.max(1,Math.round(sw*f));out.height=Math.max(1,Math.round(sh*f));
-  out.getContext('2d').drawImage(s,sx,sy,sw,sh,0,0,out.width,out.height);capClearTranscription();
-  $('capMarkImg').src=out.toDataURL('image/jpeg',.92);capShowStage('transcribe');
-};
-$('capMarkWrap').addEventListener('pointerdown',e=>{
-  if(CAP.stage!=='transcribe')return;e.preventDefault();const r=$('capMarkWrap').getBoundingClientRect();
-  if(!r.width||!r.height)return;const x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp((e.clientY-r.top)/r.height,0,1);
-  if(!CAP.bottom){CAP.bottom={x,y};capUpdateUI();return;}
-  if(!CAP.top){
-    if(Math.abs(y-CAP.bottom.y)<.04){toast(tr('capCalibError'));return;}
-    if(y>=CAP.bottom.y){toast(tr('capCalibOrder'));return;}
-    CAP.top={x,y};CAP.calibrated=true;capUpdateUI();return;
-  }
-  const last=CAP.marks[CAP.marks.length-1];if(last&&x<=last.x+.002){toast(tr('capOrder'));return;}
-  const n={s:capStepAt(y),d:CAP.dur};if(CAP.dot)n.p=1;if(CAP.acc!==null)n.a=CAP.acc;
-  CAP.notes.push(n);CAP.marks.push({x,y});capUpdateUI();initAudio();if(ctx)piano(ctx.currentTime,midi(n.s)+(n.a||0),.45,master,'piano');
-});
-$('capUndo').onclick=()=>{CAP.notes.pop();CAP.marks.pop();capUpdateUI();};
-$('capRecalib').onclick=()=>ask({title:tr('capRecalib'),msg:tr('capRecalibMsg'),ok:tr('ok')},()=>{capClearTranscription();capUpdateUI();});
-$('capReset').onclick=()=>ask({title:tr('capResetConfirm'),msg:tr('capResetMsg'),ok:tr('ok')},capHardReset);
-$('capOpen').onclick=()=>{
-  if(!CAP.notes.length)return;
-  openInStaff({voices:[{n:clone(CAP.notes),off:0,mute:false,inst:'piano'}],bpm:90,meter:0},null,tr('capDefaultName'));
-};
-capShowStage('start');
-
-const SCREENS=['menu','staffScreen','capture','lib','classic','rew','game','gam','ear','earw','metro','diapason','rythme','options'];
+const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','diapason','rythme','options'];
 function route(){
   const h=location.hash;let m;
   if(h==='#portee')return {scr:'staffScreen'};
-  if(h==='#capture')return {scr:'capture'};
   if(h==='#biblio')return {scr:'lib'};
   if(h==='#classique')return {scr:'classic'};
   if(h==='#recompenses')return {scr:'rew'};
@@ -2550,7 +2353,6 @@ function show(){
   touchDay();
   if(r.scr==='menu')renderMenu();
   if(r.scr==='staffScreen'){updateTitle();render();}
-  if(r.scr==='capture')capUpdateUI();
   if(r.scr==='lib')renderLib();
   if(r.scr==='classic')renderClassic();
   if(r.scr==='rew')renderRew();
@@ -2564,10 +2366,10 @@ function show(){
   if(r.scr==='rythme')showRythm(r.lv);
 }
 const go=h=>()=>{initAudio();location.hash=h;};
-$('goStaff').onclick=go('portee');$('goCapture').onclick=go('capture');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
+$('goStaff').onclick=go('portee');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
 $('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goDiap').onclick=go('diapason');$('goRythm').onclick=go('rythme');$('goOptions').onclick=go('options');$('goRew').onclick=go('recompenses');
 const back=()=>{if(location.hash)history.back();else show();};
-['back','backCapture','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backDiap','backRythm','backOptions'].forEach(id=>$(id).onclick=back);
+['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backDiap','backRythm','backOptions'].forEach(id=>$(id).onclick=back);
 addEventListener('hashchange',show);
 addEventListener('resize',()=>{if(location.hash==='#portee')render();});
 drawClef($('clef'),true,'sol');
@@ -2580,4 +2382,3 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 </script>
 </body>
 </html>
-
