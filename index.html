@@ -1874,16 +1874,25 @@ $('wshow').addEventListener('pointerdown',e=>{
   if(!W.on||W.done)return;
   const svg=e.target.closest('svg');if(!svg)return;
   const r=svg.getBoundingClientRect();
-  wdrag={id:e.pointerId,r};
-  const s=stepFromY((e.clientY-r.top)*(SS_H/r.height));
-  if(s!==W.placed){W.placed=s;wRender();}
+  const u=(SS_H+44)*(e.clientY-r.top)/r.height;
+  const grip=W.placed!=null&&(u>SS_H-10||Math.abs(u-yOf(W.placed))<14);
+  wdrag={id:e.pointerId,r,s0:W.placed,y0:e.clientY,grip};
+  if(!grip){
+    const s=stepFromY((SS_H+44)*(e.clientY-r.top)/r.height);
+    if(s!==W.placed){W.placed=s;wRender();}
+  }
   try{$('wshow').setPointerCapture(e.pointerId);}catch(_){}
 });
 $('wshow').addEventListener('pointermove',e=>{
   if(!wdrag||e.pointerId!==wdrag.id)return;
   const r=wdrag.r;
-  const s=stepFromY((e.clientY-r.top)*(SS_H/r.height));
-  if(s!==W.placed){W.placed=s;wRender();}
+  if(wdrag.grip){
+    const s=clamp(Math.round(wdrag.s0-(e.clientY-wdrag.y0)/(8*r.height/(SS_H+44))),MINS,MAXN);
+    if(s!==W.placed){W.placed=s;wRender();}
+  }else{
+    const s=stepFromY((SS_H+44)*(e.clientY-r.top)/r.height);
+    if(s!==W.placed){W.placed=s;wRender();}
+  }
 });
 $('wshow').addEventListener('pointerup',e=>{
   if(!wdrag||e.pointerId!==wdrag.id)return;
