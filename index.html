@@ -208,34 +208,35 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
   <h1>🎼 Solfège</h1>
   <button class="pbadge" id="pbadge"></button>
   <div class="tiles">
-    <button class="tile" id="goStaff">🎹<b>Portée libre</b><span>Pose des notes, écoute</span></button>
-    <button class="tile" id="goGame">🎯<b>Quelle note ?</b><span>Jeu de reconnaissance</span></button>
-    <button class="tile" id="goLib">📚<b>Bibliothèque</b><span id="libCount">Mes mélodies</span></button>
-    <button class="tile" id="goClassic">🎻<b>Répertoire</b><span>Mélodies célèbres</span></button>
-    <button class="tile" id="goGam">🎼<b>Bibliogamme</b><span>Gammes à transposer</span></button>
-    <button class="tile" id="goEar">👂<b>Intervalles à l’oreille</b><span id="earInfo">Jeu d’écoute</span></button>
-    <button class="tile" id="goEarw">✍️<b>Intervalles à écrire</b><span id="earwInfo">Écoute et écris</span></button>
-    <button class="tile" id="goMetro">⏱️<b>Métronome</b><span>Tempo et pulsation</span></button>
-    <button class="tile" id="goRythm">🥁<b>Dictée rythmique</b><span>Retrouve le rythme entendu</span></button>
-    <button class="tile wide" id="goBackup">💾<div><b>Sauvegarde</b><span>Exporter / importer un fichier</span></div></button>
-    <button class="tile wide" id="goRew">🏅<div><b>Récompenses</b><span id="rewInfo"></span></div></button>
+    <button class="tile" id="goStaff">🎹<b data-i18n="staff">Portée libre</b><span data-i18n="staffSub">Pose des notes, écoute</span></button>
+    <button class="tile" id="goGame">🎯<b data-i18n="game">Quelle note ?</b><span data-i18n="gameSub">Jeu de reconnaissance</span></button>
+    <button class="tile" id="goLib">📚<b data-i18n="lib">Bibliothèque</b><span id="libCount">Mes mélodies</span></button>
+    <button class="tile" id="goClassic">🎻<b data-i18n="classic">Répertoire</b><span data-i18n="classicSub">Mélodies célèbres</span></button>
+    <button class="tile" id="goGam">🎼<b data-i18n="gam">Bibliogamme</b><span data-i18n="gamSub">Gammes à transposer</span></button>
+    <button class="tile" id="goEar">👂<b data-i18n="ear">Intervalles à l’oreille</b><span id="earInfo">Jeu d’écoute</span></button>
+    <button class="tile" id="goEarw">✍️<b data-i18n="earw">Intervalles à écrire</b><span id="earwInfo">Écoute et écris</span></button>
+    <button class="tile" id="goMetro">⏱️<b data-i18n="metro">Métronome</b><span data-i18n="metroSub">Tempo et pulsation</span></button>
+    <button class="tile" id="goRythm">🥁<b data-i18n="rythme">Dictée rythmique</b><span data-i18n="rythmeSub">Retrouve le rythme entendu</span></button>
+    <button class="tile wide" id="goOptions">⚙️<div><b data-i18n="options">Options</b><span data-i18n="optionsSub">Langue, notes, nom, réinitialisation</span></div></button>
+    <button class="tile wide" id="goBackup">💾<div><b data-i18n="backup">Sauvegarde</b><span data-i18n="backupSub">Exporter / importer un fichier</span></div></button>
+    <button class="tile wide" id="goRew">🏅<div><b data-i18n="rew">Récompenses</b><span id="rewInfo"></span></div></button>
   </div>
   <p class="credit">Piano : Salamander Grand Piano, Alexander Holm · Autres instruments : Versilian Studios (VSO2) via tonejs-instruments · CC BY 3.0</p>
 </section>
 
 <section id="lib" class="screen">
-  <header><button class="back" id="backLib">◀ Menu</button><h2>Bibliothèque</h2></header>
+  <header><button class="back" id="backLib">◀ Menu</button><h2 data-i18n="lib">Bibliothèque</h2></header>
   <div class="list" id="libList"></div>
 </section>
 
 <section id="classic" class="screen">
-  <header><button class="back" id="backClassic">◀ Menu</button><h2>Répertoire</h2></header>
+  <header><button class="back" id="backClassic">◀ Menu</button><h2 data-i18n="classic">Répertoire</h2></header>
   <div class="hint" style="margin-top:0">Des mélodies célèbres, arrangées en Do majeur. Écoute-les ou ouvre-les dans la portée pour les lire et les modifier.</div>
   <div class="list" id="classicList"></div>
 </section>
 
 <section id="gam" class="screen">
-  <header><button class="back" id="backGam">◀ Menu</button><h2>Bibliogamme</h2></header>
+  <header><button class="back" id="backGam">◀ Menu</button><h2 data-i18n="gam">Bibliogamme</h2></header>
   <div class="hint" style="margin-top:0">Choisis la note de départ : toutes les gammes se transposent. Écoute-les ou ouvre-les dans la portée.</div>
   <div class="rootgrid" id="rootGrid"></div>
   <div class="row gopts">
@@ -247,7 +248,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 </section>
 
 <section id="ear" class="screen">
-  <header><button class="back" id="backEar">◀ Retour</button><h2>Intervalles à l’oreille</h2><span class="pill" id="exp"></span></header>
+  <header><button class="back" id="backEar">◀ Retour</button><h2 data-i18n="ear">Intervalles à l’oreille</h2><span class="pill" id="exp"></span></header>
   <div id="epick">
     <div class="hint" style="margin-top:0">Écoute deux notes et trouve l’intervalle qui les sépare. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div class="row gopts"><span>Instrument :</span><select class="msel" id="eInst"></select></div>
@@ -263,7 +264,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 </section>
 
 <section id="earw" class="screen">
-  <header><button class="back" id="backEarw">◀ Retour</button><h2>Intervalles à écrire</h2><span class="pill" id="wexp"></span></header>
+  <header><button class="back" id="backEarw">◀ Retour</button><h2 data-i18n="earw">Intervalles à écrire</h2><span class="pill" id="wexp"></span></header>
   <div id="wpick">
     <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, puis fais-la glisser avec le doigt (elle sonne à chaque changement). Valide quand c’est bon ! Option 🎤 « Chanter » : chante la note au lieu de la poser, n’importe quelle octave convient. Choisis « 1 note (difficile) » : tu n’entends que la première note et l’intervalle à produire s’affiche. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div class="row gopts"><span>Instrument :</span><select class="msel" id="wInst"></select></div>
@@ -281,7 +282,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 </section>
 
 <section id="metro" class="screen">
-  <header><button class="back" id="backMetro">◀ Menu</button><h2>Métronome</h2></header>
+  <header><button class="back" id="backMetro">◀ Menu</button><h2 data-i18n="metro">Métronome</h2></header>
   <div class="hint" style="margin-top:0">Règle le tempo et le nombre de temps par mesure, puis lance. Le premier temps de chaque mesure est accentué.</div>
   <div id="mBpmv" style="text-align:center;font-size:60px;font-weight:800;color:#2b2f55">90</div>
   <div class="tempo" style="justify-content:center">🐢<input type="range" id="mBpm" min="40" max="208" step="1" value="90">🐇</div>
@@ -292,7 +293,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 </section>
 
 <section id="rythme" class="screen">
-  <header><button class="back" id="backRythm">◀ Retour</button><h2>Dictée rythmique</h2><span class="pill" id="rxp"></span></header>
+  <header><button class="back" id="backRythm">◀ Retour</button><h2 data-i18n="rythme">Dictée rythmique</h2><span class="pill" id="rxp"></span></header>
   <div id="rchoix">
     <div class="hint" style="margin-top:0">Écoute le rythme joué et trouve la proposition identique. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div id="rlvlGrid"></div>
@@ -305,13 +306,25 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
   </div>
 </section>
 
+<section id="options" class="screen">
+  <header><button class="back" id="backOptions">◀ Menu</button><h2 data-i18n="options">Options</h2></header>
+  <div class="hint" style="margin-top:0" data-i18n="optionsHint">La langue de l’application et les noms des notes se règlent séparément.</div>
+  <div class="row gopts"><span data-i18n="lang">Langue :</span><select class="msel" id="optLang"><option value="fr">Français</option><option value="en">English</option></select></div>
+  <div class="row gopts"><span data-i18n="noteNames">Noms des notes :</span><select class="msel" id="optNotes"><option value="fr">Do Ré Mi…</option><option value="en">C D E…</option></select></div>
+  <button class="enext" id="optName" data-i18n="changeName">✏️ Modifier mon nom</button>
+  <button class="enext" id="optReset" style="background:#fff;color:#b3261e;box-shadow:inset 0 0 0 2px #e5b8b5" data-i18n="resetProgress">🗑️ Réinitialiser mes progrès</button>
+  <button class="enext" id="optResetAll" style="background:#fff;color:#b3261e;box-shadow:inset 0 0 0 2px #e5b8b5" data-i18n="resetAll">⚠️ Tout réinitialiser</button>
+  <div class="hint" data-i18n="resetAllHint">Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.</div>
+  <div class="hint" id="optPlayer"></div>
+</section>
+
 <section id="rew" class="screen">
-  <header><button class="back" id="backRew">◀ Menu</button><h2>Récompenses</h2></header>
+  <header><button class="back" id="backRew">◀ Menu</button><h2 data-i18n="rew">Récompenses</h2></header>
   <div id="rewBody"></div>
 </section>
 
 <section id="game" class="screen">
-  <header><button class="back" id="backGame">◀ Retour</button><h2 id="gtitle">Quelle note ?</h2><span class="pill" id="gxp"></span></header>
+  <header><button class="back" id="backGame">◀ Retour</button><h2 id="gtitle" data-i18n="game">Quelle note ?</h2><span class="pill" id="gxp"></span></header>
   <div id="gpick">
     <div class="hint" style="margin-top:0">Choisis un niveau. 🥉 = 12 notes sur 20 du premier coup, 🥈 = 15, 🥇 = 18. Une médaille débloque le niveau suivant.</div>
     <div id="lvlGrid"></div>
@@ -481,7 +494,7 @@ function checkBadges(){
   if(won.length){saveProg();}
   return won;
 }
-function badgeToast(won){if(won.length)toast('🏅 Nouvelle médaille : '+won.map(b=>b.ic+' '+b.n).join(', '));}
+function badgeToast(won){if(won.length)toast('🏅 ${tr('newBadge')}'+won.map(b=>b.ic+' '+b.n).join(', '));}
 /* ajoute de l'expérience ; renvoie le nouveau niveau si on en a gagné un */
 function addXP(n){
   const p=P(),a=lvl(p.xp).n;p.xp+=n;const b=lvl(p.xp);saveProg();
@@ -1306,13 +1319,13 @@ function gEnd(){
   const won=checkBadges();
   saveProg();
   const hasNext=!!medal&&li+1<LEVELS.length;
-  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
-   +`<ul><li>Du premier coup : <b>${f} / ${ROUND}</b></li><li>Erreurs : <b>${G.miss}</b> · Meilleure série : <b>🔥 ${G.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
+  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}</h3>`
+   +`<ul><li>${tr('firstTry')}<b>${f} / ${ROUND}</b></li><li>${tr('errors')}<b>${G.miss}</b> · ${tr('bestStreak')}<b>🔥 ${G.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li></ul>`;
   if(!medal)h+=`<p>Il faut 12 notes justes du premier coup pour la médaille de bronze.</p>`;
-  if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 Niveau ${li+2} débloqué !</div>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class="new">🎉 Niveau ${up.n} : ${up.title}</div>`;
-  won.forEach(b=>h+=`<div class="new">${b.ic} Nouvelle médaille : ${b.n}</div>`);
-  h+=`<div class="mbtns"><button class="sm" id="rAgain">↺ Rejouer</button>${hasNext?'<button class="sm ok" id="rNext">Niveau suivant ▶</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">Choisir un niveau</button></div>`;
+  won.forEach(b=>h+=`<div class="new">${b.ic} ${tr('newBadge')}${b.n}</div>`);
+  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?'<button class="sm ok" id="rNext">${tr('nextLevel')}</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;gameStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='jeu-'+(li+1);gameStart(li+1);};
@@ -1330,7 +1343,7 @@ function renderPick(){
 $('lvlGrid').addEventListener('click',e=>{
   const b=e.target.closest('.lvl');if(!b)return;
   const i=+b.dataset.l;
-  if(!unlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  if(!unlocked(i)){toast(tr('lockToast')+i);return;}
   initAudio();location.hash='jeu-'+i;
 });
 function showGame(lv){
@@ -1466,13 +1479,14 @@ function micResume(){
 const avColor=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h},55%,48%)`;};
 function renderMenu(){
   const p=P(),l=lvl(p.xp);
-  $('pbadge').innerHTML=`<span class="av" style="background:${avColor(PROG.cur)}">${esc((p.name[0]||'?').toUpperCase())}</span><span class="pinfo"><b>${esc(p.name)}</b><small>Niveau ${l.n} · ${l.title}</small><i class="xpbar"><u style="width:${Math.round(l.pct*100)}%"></u></i></span><span class="chev">⇄</span>`;
-  $('libCount').textContent=lib.length?lib.length+(lib.length>1?' mélodies':' mélodie'):'Mes mélodies';
+  $('pbadge').innerHTML=`<span class="av" style="background:${avColor(PROG.cur)}">${esc((p.name[0]||'?').toUpperCase())}</span><span class="pinfo"><b>${esc(p.name)}</b><small>${tr('level')} ${l.n} · ${l.title}</small><i class="xpbar"><u style="width:${Math.round(l.pct*100)}%"></u></i></span><span class="chev">⇄</span>`;
+  $('libCount').textContent=lib.length?lib.length+' '+tr(lib.length>1?'melodies':'melody'):tr('myMelodies');
   const im=p.imedals||{},ni_=Object.keys(im).length;
-  $('earInfo').textContent=ni_?ni_+(ni_>1?' médailles':' médaille'):'Jeu d’écoute';
+  $('earInfo').textContent=ni_?ni_+' '+tr(ni_>1?'medals':'medal'):tr('earGame');
   const wm=p.wmedals||{},wn_=Object.keys(wm).length;
-  $('earwInfo').textContent=wn_?wn_+(wn_>1?' médailles':' médaille'):'Écoute et écris';
-  $('rewInfo').textContent=Object.keys(p.badges).length+' / '+BADGES.length+' trophées · '+(Object.keys(p.medals).length+Object.keys(p.imedals||{}).length)+' médailles';
+  $('earwInfo').textContent=wn_?wn_+' '+tr(wn_>1?'medals':'medal'):tr('earwGame');
+  $('rewInfo').textContent=Object.keys(p.badges).length+' / '+BADGES.length+' '+tr('trophies')+' · '+(Object.keys(p.medals).length+Object.keys(p.imedals||{}).length)+' '+tr('medals');
+  applyI18N();
 }
 function openPlayers(){
   const ids=Object.keys(PROG.players);
@@ -1735,7 +1749,7 @@ function eAnswer(i){
     E.done=true;if(E.tries===0){E.first++;E.streak++;E.maxStreak=Math.max(E.maxStreak,E.streak);}
     btn.classList.add('good');eShowAnswer();eStats();
     $('ebtns').querySelectorAll('.eb').forEach(b=>b.disabled=true);
-    $('enext').hidden=false;$('enext').textContent=E.q>=EROUND?'Résultat ▶':'Suivant ▶';
+    $('enext').hidden=false;$('enext').textContent=E.q>=EROUND?tr('result'):tr('next');
     E.nextT=setTimeout(eNext,E.tries===0?1900:2600);
   }else{
     E.tries++;E.miss++;E.streak=0;eStats();
@@ -1762,13 +1776,13 @@ function eEnd(){
   if(f>(p.ibest[li]||0))p.ibest[li]=f;
   const up=addXP(xp),won=checkBadges();saveProg();
   const hasNext=!!medal&&li+1<ELEV.length;
-  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
-   +`<ul><li>Du premier coup : <b>${f} / ${EROUND}</b></li><li>Erreurs : <b>${E.miss}</b> · Meilleure série : <b>🔥 ${E.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
-  if(!medal)h+=`<p>Il faut 6 intervalles justes du premier coup pour la médaille de bronze.</p>`;
-  if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 Niveau ${li+2} débloqué !</div>`;
+  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}</h3>`
+   +`<ul><li>${tr('firstTry')}<b>${f} / ${EROUND}</b></li><li>${tr('errors')}<b>${E.miss}</b> · ${tr('bestStreak')}<b>🔥 ${E.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li></ul>`;
+  if(!medal)h+=`<p>${tr('bronzeHint')}</p>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class="new">🎉 Niveau ${up.n} : ${up.title}</div>`;
-  won.forEach(b=>h+=`<div class="new">${b.ic} Nouvelle médaille : ${b.n}</div>`);
-  h+=`<div class="mbtns"><button class="sm" id="rAgain">↺ Rejouer</button>${hasNext?'<button class="sm ok" id="rNext">Niveau suivant ▶</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">Choisir un niveau</button></div>`;
+  won.forEach(b=>h+=`<div class="new">${b.ic} ${tr('newBadge')}${b.n}</div>`);
+  h+=`<div class="mbtns"><button class="sm" id="rAgain">${tr('replay')}</button>${hasNext?'<button class="sm ok" id="rNext">${tr('nextLevel')}</button>':''}</div><div class="mbtns"><button class="sm" id="rMenu">${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;eStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='oreille-'+(li+1);eStart(li+1);};
@@ -1797,7 +1811,7 @@ $('eInst').onchange=e=>{EAR.inst=e.target.value;saveEar();initAudio();if(ctx)loa
 $('elvlGrid').addEventListener('click',e=>{
   const b=e.target.closest('.lvl');if(!b)return;
   const i=+b.dataset.l;
-  if(!iUnlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  if(!iUnlocked(i)){toast(tr('lockToast')+i);return;}
   initAudio();location.hash='oreille-'+i;
 });
 $('ebtns').addEventListener('click',e=>{const b=e.target.closest('.eb');if(b&&!b.disabled)eAnswer(+b.dataset.i);});
@@ -1851,7 +1865,7 @@ function wValidate(){
     W.done=true;
     if(W.tries===0){W.first++;W.streak++;W.maxStreak=Math.max(W.maxStreak,W.streak);}
     wRender();wStats();wplayQ(true);
-    $('wvalide').hidden=true;$('wnext').hidden=false;$('wnext').textContent=W.q>=EROUND?'Résultat ▶':'Suivant ▶';
+    $('wvalide').hidden=true;$('wnext').hidden=false;$('wnext').textContent=W.q>=EROUND?tr('result'):tr('next');
     W.nextT=setTimeout(wNext,W.tries===0?2100:2800);
   }else{
     W.tries++;W.miss++;W.streak=0;wStats();
@@ -1864,7 +1878,7 @@ function wNext(){
   if(W.q>=EROUND){wEnd();return;}
   W.cur=wpick(ELEV[W.li]);W.last=W.cur;W.tries=0;W.done=false;W.q++;W.placed=null;
   $('wprog').textContent=W.q+' / '+EROUND;
-  $('wmode').textContent=EARW.nb===1?('🎯 '+INTV[W.cur.i]+(W.cur.mode==='down'?' vers le grave':' vers l’aigu')):EMODE[W.cur.mode];
+  $('wmode').textContent=EARW.nb===1?('🎯 '+INTV[W.cur.i]+(W.cur.mode==='down'?tr('toLow'):tr('toHigh'))):EMODE[W.cur.mode];
   $('wvalide').hidden=true;$('wnext').hidden=true;
   wRender();
   setTimeout(wplayQ,250);
@@ -1882,13 +1896,13 @@ function wEnd(){
   if(f>(p.wbest[li]||0))p.wbest[li]=f;
   const up=addXP(xp),won=checkBadges();saveProg();
   const hasNext=!!medal&&li+1<ELEV.length;
-  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
-   +`<ul><li>Du premier coup : <b>${f} / ${EROUND}</b></li><li>Erreurs : <b>${W.miss}</b> · Meilleure série : <b>🔥 ${W.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
-  if(!medal)h+=`<p>Il faut 6 notes justes du premier coup pour la médaille de bronze.</p>`;
-  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 Niveau ${li+2} débloqué !</div>`;
+  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}</h3>`
+   +`<ul><li>${tr('firstTry')}<b>${f} / ${EROUND}</b></li><li>${tr('errors')}<b>${W.miss}</b> · ${tr('bestStreak')}<b>🔥 ${W.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li></ul>`;
+  if(!medal)h+=`<p>${tr('bronzeHint')}</p>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
-  won.forEach(b=>h+=`<div class='new'>${b.ic} Nouvelle médaille : ${b.n}</div>`);
-  h+=`<div class='mbtns'><button class='sm' id='rAgain'>↺ Rejouer</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">Niveau suivant ▶</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>Choisir un niveau</button></div>`;
+  won.forEach(b=>h+=`<div class='new'>${b.ic} ${tr('newBadge')}${b.n}</div>`);
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;wStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='ecrire-'+(li+1);};
@@ -1920,7 +1934,7 @@ $('wNb').onchange=e=>{EARW.nb=+e.target.value===1?1:2;saveEarw();};
 $('wlvlGrid').addEventListener('click',e=>{
   const b=e.target.closest('.lvl');if(!b)return;
   const i=+b.dataset.l;
-  if(!wUnlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  if(!wUnlocked(i)){toast(tr('lockToast')+i);return;}
   initAudio();location.hash='ecrire-'+i;
 });
 let wdrag=null;
@@ -2084,7 +2098,7 @@ function rAnswer(k){
     if(R.tries===0){R.first++;R.streak++;R.maxStreak=Math.max(R.maxStreak,R.streak);}
     btn.classList.add('good');rStats();
     $('ropts').querySelectorAll('.ropt').forEach(b=>b.disabled=true);
-    $('rnext').hidden=false;$('rnext').textContent=R.q>=RROUND?'Résultat ▶':'Suivant ▶';
+    $('rnext').hidden=false;$('rnext').textContent=R.q>=RROUND?tr('result'):tr('next');
     R.nextT=setTimeout(rNext,R.tries===0?1800:2500);
   }else{
     R.tries++;R.miss++;R.streak=0;rStats();
@@ -2106,13 +2120,13 @@ function rEnd(){
   if(f>(p.rbest[li]||0))p.rbest[li]=f;
   const up=addXP(xp),won=checkBadges();saveProg();
   const hasNext=!!medal&&li+1<RLEV.length;
-  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':'Presque ! Encore un essai'}</h3>`
-   +`<ul><li>Du premier coup : <b>${f} / ${RROUND}</b></li><li>Erreurs : <b>${R.miss}</b> · Meilleure série : <b>🔥 ${R.maxStreak}</b></li><li>Expérience gagnée : <b>+${xp} XP</b></li></ul>`;
-  if(!medal)h+=`<p>Il faut 6 rythmes justes du premier coup pour la médaille de bronze.</p>`;
-  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 Niveau ${li+2} débloqué !</div>`;
+  let h=`<div class='big'>${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}</h3>`
+   +`<ul><li>${tr('firstTry')}<b>${f} / ${RROUND}</b></li><li>${tr('errors')}<b>${R.miss}</b> · ${tr('bestStreak')}<b>🔥 ${R.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li></ul>`;
+  if(!medal)h+=`<p>${tr('bronzeHint')}</p>`;
+  if(medal&&wasLocked&&hasNext)h+=`<div class='new'>🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class='new'>🎉 Niveau ${up.n} : ${up.title}</div>`;
-  won.forEach(b=>h+=`<div class='new'>${b.ic} Nouvelle médaille : ${b.n}</div>`);
-  h+=`<div class='mbtns'><button class='sm' id='rAgain'>↺ Rejouer</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">Niveau suivant ▶</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>Choisir un niveau</button></div>`;
+  won.forEach(b=>h+=`<div class='new'>${b.ic} ${tr('newBadge')}${b.n}</div>`);
+  h+=`<div class='mbtns'><button class='sm' id='rAgain'>${tr('replay')}</button>${hasNext?'<button class=\"sm ok\" id=\"rNext\">${tr('nextLevel')}</button>':''}</div><div class='mbtns'><button class='sm' id='rMenu'>${tr('chooseLevel')}</button></div>`;
   $('rbox').innerHTML=h;$('rmodal').hidden=false;
   $('rAgain').onclick=()=>{$('rmodal').hidden=true;rStart(li);};
   if(hasNext)$('rNext').onclick=()=>{$('rmodal').hidden=true;location.hash='rythme-'+(li+1);};
@@ -2138,7 +2152,7 @@ function showRythm(lv){
 $('rlvlGrid').addEventListener('click',e=>{
   const b=e.target.closest('.lvl');if(!b)return;
   const i=+b.dataset.l;
-  if(!rUnlocked(i)){toast('🔒 Obtiens d’abord une médaille au niveau '+i);return;}
+  if(!rUnlocked(i)){toast(tr('lockToast')+i);return;}
   initAudio();location.hash='rythme-'+i;
 });
 $('ropts').addEventListener('click',e=>{const b=e.target.closest('.ropt');if(b&&!b.disabled)rAnswer(+b.dataset.k);});
@@ -2193,7 +2207,56 @@ $('bFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);};
 /* =====================================================================
    Navigation
    ===================================================================== */
-const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','rythme'];
+/* ============ Langues & options ============ */
+const I18N={lang:'fr',notes:'fr'};
+try{const o=JSON.parse(localStorage.getItem('solfege.i18n.v1')||'null');if(o){if(o.lang==='en')I18N.lang='en';if(o.notes==='en')I18N.notes='en';}}catch(e){}
+const saveI18N=()=>{try{localStorage.setItem('solfege.i18n.v1',JSON.stringify(I18N));}catch(e){}};
+const DICT={
+fr:{options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
+staff:'Portée libre',staffSub:'Pose des notes, écoute',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
+myMelodies:'Mes mélodies',melody:'mélodie',melodies:'mélodies',medal:'médaille',medals:'médailles',trophies:'trophées',earGame:'Jeu d’écoute',earwGame:'Écoute et écris',level:'Niveau',
+next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:tr('almost'),firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'${tr('newBadge')}',toLow:' vers le grave',toHigh:' vers l’aigu'},
+en:{options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
+staff:'Free staff',staffSub:'Place notes, listen',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
+myMelodies:'My melodies',melody:'melody',melodies:'melodies',medal:'medal',medals:'medals',trophies:'trophies',earGame:'Listening game',earwGame:'Listen and write',level:'Level',
+next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}}};
+const tr=k=>(DICT[I18N.lang]&&DICT[I18N.lang][k])||DICT.fr[k]||k;
+const NAMES_FR=['Do','Ré','Mi','Fa','Sol','La','Si'],NAMES_EN=['C','D','E','F','G','A','B'];
+const PC_FR=['Do','Do♯','Ré','Ré♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'],PC_EN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const INTV_FR=['Unisson','Seconde mineure','Seconde majeure','Tierce mineure','Tierce majeure','Quarte juste','Triton','Quinte juste','Sixte mineure','Sixte majeure','Septième mineure','Septième majeure','Octave'];
+const INTV_EN=['Unison','Minor second','Major second','Minor third','Major third','Perfect fourth','Tritone','Perfect fifth','Minor sixth','Major sixth','Minor seventh','Major seventh','Octave'];
+const EMODE_FR={up:'↗ Les deux notes se suivent, vers l’aigu',down:'↘ Les deux notes se suivent, vers le grave',harm:'⇅ Les deux notes sonnent ensemble'};
+const EMODE_EN={up:'↗ The two notes follow each other, upwards',down:'↘ The two notes follow each other, downwards',harm:'⇅ The two notes sound together'};
+const MED_FR={bronze:'Médaille de bronze',argent:'Médaille d’argent',or:'Médaille d’or'},MED_EN={bronze:'Bronze medal',argent:'Silver medal',or:'Gold medal'};
+const ELEV_EN=[{n:'Wide intervals',sub:'Unison, fifth, octave'},{n:'First intervals',sub:'Second, third, fifth, octave'},{n:'The fourth arrives',sub:'Second, third, fourth, fifth, octave'},{n:'Major or minor?',sub:'Minor and major thirds'},{n:'Sixths',sub:'Minor and major sixths'},{n:'Almost all',sub:'With minor seconds and sevenths, up or down'},{n:'All intervals',sub:'Even the tritone, both directions'},{n:'Maestro',sub:'All intervals, also played together'}];
+const RLEV_EN=[{n:'Quarter and half notes',sub:'A 4-beat rhythm'},{n:'With eighth notes',sub:'Quarter, half and eighth notes'},{n:'With dotted notes',sub:'More varied rhythms'},{n:'Two measures',sub:'8 beats, all rhythms'}];
+let ELEV_FR=null,RLEV_FR=null;
+const setArr=(arr,src)=>src.forEach((v,i)=>{arr[i]=v;});
+function applyI18N(){
+  const en=I18N.lang==='en';
+  setArr(NAMES,I18N.notes==='en'?NAMES_EN:NAMES_FR);
+  setArr(PC_NAME,I18N.notes==='en'?PC_EN:PC_FR);
+  setArr(INTV,en?INTV_EN:INTV_FR);
+  const em=en?EMODE_EN:EMODE_FR;EMODE.up=em.up;EMODE.down=em.down;EMODE.harm=em.harm;
+  const mm=en?MED_EN:MED_FR;MED_NAME.bronze=mm.bronze;MED_NAME.argent=mm.argent;MED_NAME.or=mm.or;
+  if(!ELEV_FR)ELEV_FR=ELEV.map(L=>({n:L.n,sub:L.sub}));
+  if(!RLEV_FR)RLEV_FR=RLEV.map(L=>({n:L.n,sub:L.sub}));
+  ELEV.forEach((L,i)=>{const s=en?ELEV_EN[i]:ELEV_FR[i];if(s){L.n=s.n;L.sub=s.sub;}});
+  RLEV.forEach((L,i)=>{const s=en?RLEV_EN[i]:RLEV_FR[i];if(s){L.n=s.n;L.sub=s.sub;}});
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=tr(el.dataset.i18n);});
+  document.querySelectorAll('button.back').forEach(b=>{if(!b.dataset.fr)b.dataset.fr=b.textContent;b.textContent=en?(b.dataset.fr.indexOf('Menu')>=0?'◀ Menu':'◀ Back'):b.dataset.fr;});
+  document.documentElement.lang=I18N.lang;
+}
+function renderOptions(){
+  $('optLang').value=I18N.lang;$('optNotes').value=I18N.notes;
+  const p=P();$('optPlayer').textContent=tr('level')+' '+lvl(p.xp).n+' · '+p.xp+' XP · '+esc(p.name);
+}
+$('optLang').onchange=e=>{I18N.lang=e.target.value==='en'?'en':'fr';saveI18N();applyI18N();renderOptions();renderMenu();};
+$('optNotes').onchange=e=>{I18N.notes=e.target.value==='en'?'en':'fr';saveI18N();applyI18N();renderOptions();};
+$('optName').onclick=()=>{ask({title:tr('namePrompt'),input:P().name,ok:tr('ok')},v=>{const name=(v||'').trim();if(name){P().name=name;saveProg();renderMenu();renderOptions();}});};
+$('optReset').onclick=()=>{ask({title:tr('resetConfirm'),msg:tr('resetConfirmMsg'),ok:tr('resetConfirm'),danger:true},()=>{PROG.players[PROG.cur]=mkPlayer(P().name);saveProg();renderOptions();renderMenu();toast(tr('done'));});};
+$('optResetAll').onclick=()=>{ask({title:tr('resetAllConfirm'),msg:tr('resetAllHint'),ok:tr('resetAll'),danger:true},()=>{Object.keys(localStorage).filter(k=>k.indexOf('solfege')===0).forEach(k=>localStorage.removeItem(k));location.reload();});};
+const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','rythme','options'];
 function route(){
   const h=location.hash;let m;
   if(h==='#portee')return {scr:'staffScreen'};
@@ -2204,6 +2267,7 @@ function route(){
   if((m=h.match(/^#oreille(?:-(\d+))?$/)))return {scr:'ear',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#ecrire(?:-(\d+))?$/)))return {scr:'earw',lv:m[1]!==undefined?+m[1]:null};
   if(h==='#metronome')return {scr:'metro'};
+  if(h==='#options')return {scr:'options'};
   if((m=h.match(/^#rythme(?:-(\d+))?$/)))return {scr:'rythme',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#jeu(?:-(\d+))?$/)))return {scr:'game',lv:m[1]!==undefined?+m[1]:null};
   return {scr:'menu'};
@@ -2219,6 +2283,7 @@ function show(){
   if(r.scr!=='metro')metroStop();
   if(r.scr!=='rythme')rStop();
   SCREENS.forEach(id=>$(id).classList.toggle('on',id===r.scr));
+  applyI18N();
   touchDay();
   if(r.scr==='menu')renderMenu();
   if(r.scr==='staffScreen'){updateTitle();render();}
@@ -2230,16 +2295,18 @@ function show(){
   if(r.scr==='ear')showEar(r.lv);
   if(r.scr==='earw')showEarw(r.lv);
   if(r.scr==='metro')renderMetro();
+  if(r.scr==='options')renderOptions();
   if(r.scr==='rythme')showRythm(r.lv);
 }
 const go=h=>()=>{initAudio();location.hash=h;};
 $('goStaff').onclick=go('portee');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
-$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goRythm').onclick=go('rythme');$('goRew').onclick=go('recompenses');
+$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goRythm').onclick=go('rythme');$('goOptions').onclick=go('options');$('goRew').onclick=go('recompenses');
 const back=()=>{if(location.hash)history.back();else show();};
-['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backRythm'].forEach(id=>$(id).onclick=back);
+['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backRythm','backOptions'].forEach(id=>$(id).onclick=back);
 addEventListener('hashchange',show);
 addEventListener('resize',()=>{if(location.hash==='#portee')render();});
 drawClef($('clef'),true,'sol');
+applyI18N();
 show();
 if(firstRun)setTimeout(()=>ask({title:'Comment t’appelles-tu ?',input:'',ok:'C’est parti !'},v=>{
   const name=(v||'').trim();if(name){P().name=name;saveProg();renderMenu();}
