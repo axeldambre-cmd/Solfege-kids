@@ -254,8 +254,9 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 <section id="earw" class="screen">
   <header><button class="back" id="backEarw">◀ Retour</button><h2>Intervalles à écrire</h2><span class="pill" id="wexp"></span></header>
   <div id="wpick">
-    <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, puis fais-la glisser avec le doigt (elle sonne à chaque changement). Valide quand c’est bon ! Option 🎤 « Chanter » : chante la note au lieu de la poser, n’importe quelle octave convient. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
+    <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, puis fais-la glisser avec le doigt (elle sonne à chaque changement). Valide quand c’est bon ! Option 🎤 « Chanter » : chante la note au lieu de la poser, n’importe quelle octave convient. Choisis « 1 note (difficile) » : tu n’entends que la première note et l’intervalle à produire s’affiche. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div class="row gopts"><span>Instrument :</span><select class="msel" id="wInst"></select></div>
+    <div class="row gopts"><span>Écoute :</span><select class="msel" id="wNb"><option value="2">2 notes (facile)</option><option value="1">1 note (difficile)</option></select></div>
     <div id="wlvlGrid"></div>
   </div>
   <div id="wplay" hidden>
@@ -1347,7 +1348,7 @@ async function micStart(){
   if(MIC.on)return true;
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
     initAudio();if(!ctx){st.getTracks().forEach(t=>t.stop());return false;}
     if(ctx.state==='suspended')await ctx.resume();
     MIC.stream=st;MIC.src=ctx.createMediaStreamSource(st);
@@ -1761,7 +1762,7 @@ $('eReplay').onclick=()=>eplayQ();
 $('enext').onclick=()=>eNext();
 
 /* ============ Intervalles à écrire ============ */
-const EARW={inst:'piano',mic:false};
+const EARW={inst:'piano',mic:false,nb:2};
 try{const o=JSON.parse(localStorage.getItem('solfege.earw.v1')||'null');if(o&&INSTR[o.inst])EARW.inst=o.inst;}catch(e){}
 const saveEarw=()=>{try{localStorage.setItem('solfege.earw.v1',JSON.stringify(EARW));}catch(e){}};
 const IW=()=>{const p=P();p.wmedals=p.wmedals||{};p.wbest=p.wbest||{};return p;};
@@ -1778,10 +1779,11 @@ function wpick(L){
   }
   return pickQuestion({...L,modes:['up']});
 }
-function wplayQ(){
+function wplayQ(both){
   const q=W.cur;if(!q)return;
   if(playing)stop();stopLP();gamStop();stopAudio();
-  scheduleVoices([{n:[{...q.n1},{...q.n2}],off:0,mute:false,inst:EARW.inst}],92,0,()=>{},()=>{});
+  const ns=EARW.nb===1&&!both?[{...q.n1}]:[{...q.n1},{...q.n2}];
+  scheduleVoices([{n:ns,off:0,mute:false,inst:EARW.inst}],92,0,()=>{},()=>{});
 }
 function wRender(){
   const q=W.cur;if(!q)return;
@@ -1805,7 +1807,7 @@ function wValidate(){
   if(W.placed===q.n2.s){
     W.done=true;
     if(W.tries===0){W.first++;W.streak++;W.maxStreak=Math.max(W.maxStreak,W.streak);}
-    wRender();wStats();wplayQ();
+    wRender();wStats();wplayQ(true);
     $('wvalide').hidden=true;$('wnext').hidden=false;$('wnext').textContent=W.q>=EROUND?'Résultat ▶':'Suivant ▶';
     W.nextT=setTimeout(wNext,W.tries===0?2100:2800);
   }else{
@@ -1819,7 +1821,7 @@ function wNext(){
   if(W.q>=EROUND){wEnd();return;}
   W.cur=wpick(ELEV[W.li]);W.last=W.cur;W.tries=0;W.done=false;W.q++;W.placed=null;
   $('wprog').textContent=W.q+' / '+EROUND;
-  $('wmode').textContent=EMODE[W.cur.mode];
+  $('wmode').textContent=EARW.nb===1?('🎯 '+INTV[W.cur.i]+(W.cur.mode==='down'?' vers le grave':' vers l’aigu')):EMODE[W.cur.mode];
   $('wvalide').hidden=true;$('wnext').hidden=true;
   wRender();
   setTimeout(wplayQ,250);
@@ -1857,6 +1859,7 @@ function renderEarwPick(){
     return `<button class='lvl${ok?'':' lock'}' data-l='${i}'><span class='num'>${i+1}</span><div><b>${esc(L.n)}</b><small>${ok?esc(L.sub)+(p.wbest[i]!=null?' · record '+p.wbest[i]+'/'+EROUND:''):'Obtiens une médaille au niveau '+i}</small></div><span class='med'>${m?MED_IC[m]:(ok?'':'🔒')}</span></button>`;
   }).join('');
   $('wInst').value=EARW.inst;
+  $('wNb').value=String(EARW.nb||2);
 }
 function showEarw(lv){
   if(lv===null||!wUnlocked(lv)){
@@ -1870,6 +1873,7 @@ function showEarw(lv){
 }
 Object.keys(INSTR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=INSTR[k].n;$('wInst').appendChild(o);});
 $('wInst').onchange=e=>{EARW.inst=e.target.value;saveEarw();initAudio();if(ctx)loadInstr(EARW.inst);};
+$('wNb').onchange=e=>{EARW.nb=+e.target.value===1?1:2;saveEarw();};
 $('wlvlGrid').addEventListener('click',e=>{
   const b=e.target.closest('.lvl');if(!b)return;
   const i=+b.dataset.l;
