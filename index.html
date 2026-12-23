@@ -254,12 +254,13 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 <section id="earw" class="screen">
   <header><button class="back" id="backEarw">◀ Retour</button><h2>Intervalles à écrire</h2><span class="pill" id="wexp"></span></header>
   <div id="wpick">
-    <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, puis fais-la glisser avec le doigt (elle sonne à chaque changement). Valide quand c’est bon ! 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
+    <div class="hint" style="margin-top:0">Écoute l’intervalle : la première note est déjà sur la portée. Touche la portée pour poser la deuxième note, puis fais-la glisser avec le doigt (elle sonne à chaque changement). Valide quand c’est bon ! Option 🎤 « Chanter » : chante la note au lieu de la poser, n’importe quelle octave convient. 🥉 = 6 sur 10 du premier coup, 🥈 = 8, 🥇 = 9. Une médaille débloque le niveau suivant.</div>
     <div class="row gopts"><span>Instrument :</span><select class="msel" id="wInst"></select></div>
     <div id="wlvlGrid"></div>
   </div>
   <div id="wplay" hidden>
-    <div class="gstat"><span class="pill" id="wprog">1 / 10</span><span class="pill" id="wstreak">🔥 0</span><button class="gchip" id="wReplay">🔁 Réécouter</button></div>
+    <div class="gstat"><span class="pill" id="wprog">1 / 10</span><span class="pill" id="wstreak">🔥 0</span><button class="gchip" id="wReplay">🔁 Réécouter</button><button class="gchip" id="wMic">🎤 Chanter</button></div>
+    <div id="wMicBox" hidden><div class="micbig" id="wMicNote">🎤</div><div class="miclvl"><u id="wMicLvl"></u></div></div>
     <div class="emode" id="wmode"></div>
     <div class="eshow" id="wshow"></div>
     <button class="enext" id="wvalide" hidden>Valider ✓</button>
@@ -1370,6 +1371,8 @@ function micShow(txt,pc,lvl){
   el.style.background=lt?COLORS[NAT_PC[pc]]:'#fff';
   el.style.color=lt?(NAT_PC[pc]===2?'#3a2e00':'#fff'):'#2b2f55';
   $('micLvl').style.width=Math.round(Math.min(1,lvl*10)*100)+'%';
+  const el2=$('wMicNote');
+  if(el2){el2.textContent=txt;el2.style.background=el.style.background;el2.style.color=el.style.color;$('wMicLvl').style.width=$('micLvl').style.width;}
 }
 function micTick(){
   if(!MIC.on||!MIC.an)return;
@@ -1388,11 +1391,14 @@ function micTick(){
   const r=yinPitch(MIC.buf,ctx.sampleRate);
   if(!r||r.clarity<.8){MIC.cnt=0;MIC.cand=null;micShow('…',null,rms);return;}
   const m=69+12*Math.log2(r.f/440),mr=Math.round(m);
-  const pc=(((mr+GSET.tr)%12)+12)%12;
+  const pc0=(((mr%12)+12)%12);
+  const singing=EARW.mic&&W.on&&!W.done;
+  const pc=singing?pc0:(((mr+GSET.tr)%12)+12)%12;
   micShow(PC_NAME[pc],pc,rms);
   if(mr===MIC.cand)MIC.cnt++;else{MIC.cand=mr;MIC.cnt=1;}
   if(MIC.cnt<6)return;
   if(MIC.lock&&pc===MIC.lockPc)return;
+  if(singing){MIC.lock=true;MIC.lockPc=pc;wSing(pc0);return;}
   if(!GSET.mic||!G.on||G.over||!G.wait)return;
   if(NAT_PC[pc]===undefined)return;              /* touche noire : ignorée */
   MIC.lock=true;MIC.lockPc=pc;
@@ -1755,7 +1761,7 @@ $('eReplay').onclick=()=>eplayQ();
 $('enext').onclick=()=>eNext();
 
 /* ============ Intervalles à écrire ============ */
-const EARW={inst:'piano'};
+const EARW={inst:'piano',mic:false};
 try{const o=JSON.parse(localStorage.getItem('solfege.earw.v1')||'null');if(o&&INSTR[o.inst])EARW.inst=o.inst;}catch(e){}
 const saveEarw=()=>{try{localStorage.setItem('solfege.earw.v1',JSON.stringify(EARW));}catch(e){}};
 const IW=()=>{const p=P();p.wmedals=p.wmedals||{};p.wbest=p.wbest||{};return p;};
@@ -1819,7 +1825,7 @@ function wNext(){
   setTimeout(wplayQ,250);
 }
 function wStart(li){W.on=true;W.li=li;W.q=0;W.first=0;W.miss=0;W.streak=0;W.maxStreak=0;W.last=null;wStats();wNext();}
-function wStop(){W.on=false;clearTimeout(W.nextT);if(typeof stopAudio==='function')stopAudio();}
+function wStop(){W.on=false;clearTimeout(W.nextT);if(typeof stopAudio==='function')stopAudio();if(EARW.mic&&!GSET.mic)micStop();}
 function wEnd(){
   W.on=false;clearTimeout(W.nextT);
   const li=W.li,f=W.first,p=IW();
@@ -1857,6 +1863,7 @@ function showEarw(lv){
     wStop();$('wpick').hidden=false;$('wplay').hidden=true;$('wexp').hidden=false;renderEarwPick();
   }else{
     $('wpick').hidden=true;$('wplay').hidden=false;$('wexp').hidden=true;
+    $('wMic').classList.toggle('on',!!EARW.mic);$('wMicBox').hidden=!EARW.mic;
     initAudio();if(ctx)loadInstr(EARW.inst);
     if(!W.on||W.li!==lv)wStart(lv);
   }
@@ -1904,6 +1911,21 @@ $('wshow').addEventListener('pointerup',e=>{
 $('wvalide').onclick=wValidate;
 $('wReplay').onclick=()=>wplayQ();
 $('wnext').onclick=()=>wNext();
+function wSing(pc){
+  const q=W.cur;if(!q||W.done)return;
+  if(pc===(SEMI[ni(q.n2.s)]%12)){W.placed=q.n2.s;wValidate();}
+  else{W.tries++;W.miss++;W.streak=0;wStats();toast('🎵 Ce n’est pas cette note… réécoute et chante encore');wplayQ();}
+}
+$('wMic').onclick=async()=>{
+  if(!EARW.mic){
+    const ok=await micStart();
+    if(!ok){toast('Micro indisponible : autorise-le dans le navigateur');return;}
+    EARW.mic=true;
+  }else{micStop();EARW.mic=false;}
+  saveEarw();
+  $('wMic').classList.toggle('on',EARW.mic);
+  $('wMicBox').hidden=!EARW.mic;
+};
 
 
 /* =====================================================================
