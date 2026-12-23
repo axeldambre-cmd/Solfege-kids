@@ -200,6 +200,17 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 .bd .ic{font-size:32px}
 .bd div{display:flex;flex-direction:column}.bd small{color:#667}
 .bd.lock{opacity:.45;filter:grayscale(1)}
+
+/* diapason */
+#diapason{align-items:center}
+#diapason header{width:100%}
+.diapbox{width:min(420px,92vw);display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.diapnote{text-align:center;font-size:64px;font-weight:800;color:#2b2f55;line-height:1.1}
+.diapfreq{text-align:center;font-size:22px;color:#667;font-weight:700;margin-top:-8px}
+.diapnotes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.diapnotes button{background:#fff;color:#2b2f55;border:3px solid transparent;border-radius:14px;padding:12px 4px;font-size:17px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.diapnotes button.on{background:#3b4a8c;color:#fff;border-color:#3b4a8c}
+.diaptoggle{font-size:24px;padding:18px}
 </style>
 </head>
 <body>
@@ -216,6 +227,7 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
     <button class="tile" id="goEar">👂<b data-i18n="ear">Intervalles à l’oreille</b><span id="earInfo">Jeu d’écoute</span></button>
     <button class="tile" id="goEarw">✍️<b data-i18n="earw">Intervalles à écrire</b><span id="earwInfo">Écoute et écris</span></button>
     <button class="tile" id="goMetro">⏱️<b data-i18n="metro">Métronome</b><span data-i18n="metroSub">Tempo et pulsation</span></button>
+    <button class="tile" id="goDiap">🎵<b data-i18n="diapason">Diapason</b><span data-i18n="diapasonSub">Note de référence pour s’accorder</span></button>
     <button class="tile" id="goRythm">🥁<b data-i18n="rythme">Dictée rythmique</b><span data-i18n="rythmeSub">Retrouve le rythme entendu</span></button>
     <button class="tile wide" id="goOptions">⚙️<div><b data-i18n="options">Options</b><span data-i18n="optionsSub">Langue, notes, nom, réinitialisation</span></div></button>
     <button class="tile wide" id="goBackup">💾<div><b data-i18n="backup">Sauvegarde</b><span data-i18n="backupSub">Exporter / importer un fichier</span></div></button>
@@ -290,6 +302,19 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
   <div id="mDots"></div>
   <button class="enext" id="mToggle">▶ Démarrer</button>
   <button class="enext" id="mTap" style="background:#fff;color:#2b2f55;box-shadow:inset 0 0 0 2px #d3d7ee">👆 Tap tempo (tape en rythme)</button>
+</section>
+
+<section id="diapason" class="screen">
+  <header><button class="back" id="backDiap">◀ Menu</button><h2 data-i18n="diapason">Diapason</h2></header>
+  <div class="diapbox">
+    <div class="hint" style="margin-top:0" data-i18n="diapHint">Choisis une note, son octave et un instrument. Le La 4 (440 Hz) est réglé par défaut.</div>
+    <div class="diapnote" id="dNote">La 4</div>
+    <div class="diapfreq" id="dFreq">440 Hz</div>
+    <div class="diapnotes" id="dNotes"></div>
+    <div class="row gopts" style="justify-content:center"><span data-i18n="octave">Octave :</span><select class="msel" id="dOct"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></div>
+    <div class="row gopts" style="justify-content:center"><span data-i18n="instrument">Instrument :</span><select class="msel" id="dInst" style="max-width:160px"></select></div>
+    <button class="enext diaptoggle" id="dToggle">▶ Écouter la note</button>
+  </div>
 </section>
 
 <section id="rythme" class="screen">
@@ -2038,6 +2063,45 @@ $('mTap').onclick=()=>{
   }
 };
 
+/* ============ Diapason ============ */
+const DIA={on:false,pc:9,oct:4,inst:'piano',timer:0,bus:null};
+try{const o=JSON.parse(localStorage.getItem('solfege.diap.v1')||'null');if(o){DIA.pc=clamp(o.pc|0,0,11);DIA.oct=clamp(o.oct|0,2,6);DIA.inst=INSTR[o.inst]?o.inst:'piano';}}catch(e){}
+function saveDiap(){try{localStorage.setItem('solfege.diap.v1',JSON.stringify({pc:DIA.pc,oct:DIA.oct,inst:DIA.inst}));}catch(e){}}
+const diaMidi=()=>12*(DIA.oct+1)+DIA.pc;
+const diaFreq=()=>440*Math.pow(2,(diaMidi()-69)/12);
+function diaButton(){const b=$('dToggle');if(b)b.textContent=DIA.on?'⏹ '+tr('stopNote'):'▶ '+tr('listenNote');}
+function diaTick(){
+  if(!DIA.on||!ctx||!DIA.bus)return;
+  const I=INSTR[DIA.inst],pl=DIA.inst==='piano'||(I&&I.kind==='pluck');
+  piano(ctx.currentTime+.03,diaMidi(),pl?.8:1.1,DIA.bus,DIA.inst);
+}
+function diapStart(){
+  if(DIA.on)return;
+  initAudio();if(!ctx){toast('Audio indisponible');return;}
+  loadInstr(DIA.inst);
+  DIA.on=true;DIA.bus=ctx.createGain();DIA.bus.gain.value=.85;DIA.bus.connect(master);
+  diaTick();clearInterval(DIA.timer);DIA.timer=setInterval(diaTick,850);diaButton();
+}
+function diapStop(){
+  DIA.on=false;clearInterval(DIA.timer);DIA.timer=0;
+  if(DIA.bus&&ctx){const b=DIA.bus;b.gain.setTargetAtTime(.0001,ctx.currentTime,.025);setTimeout(()=>{try{b.disconnect();}catch(e){}},250);}
+  DIA.bus=null;diaButton();
+}
+function renderDiap(){
+  $('dOct').value=String(DIA.oct);$('dInst').value=DIA.inst;
+  $('dNotes').innerHTML=PC_NAME.map((n,pc)=>`<button type="button" data-pc="${pc}" class="${pc===DIA.pc?'on':''}">${n}</button>`).join('');
+  const f=diaFreq();
+  $('dNote').textContent=PC_NAME[DIA.pc]+' '+DIA.oct;
+  $('dFreq').textContent=(f>=100?Math.round(f):f.toFixed(1))+' Hz';
+  diaButton();
+}
+function diaChange(){saveDiap();const resume=DIA.on;if(resume)diapStop();renderDiap();if(resume)diapStart();}
+Object.keys(INSTR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=INSTR[k].n;$('dInst').appendChild(o);});
+$('dNotes').onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;DIA.pc=+b.dataset.pc;diaChange();};
+$('dOct').onchange=e=>{DIA.oct=clamp(+e.target.value,2,6);diaChange();};
+$('dInst').onchange=e=>{DIA.inst=INSTR[e.target.value]?e.target.value:'piano';diaChange();};
+$('dToggle').onclick=()=>{if(DIA.on)diapStop();else diapStart();};
+
 /* ============ Dictée rythmique ============ */
 const RROUND=10;
 const RLEV=[
@@ -2212,11 +2276,11 @@ const I18N={lang:'fr',notes:'fr'};
 try{const o=JSON.parse(localStorage.getItem('solfege.i18n.v1')||'null');if(o){if(o.lang==='en')I18N.lang='en';if(o.notes==='en')I18N.notes='en';}}catch(e){}
 const saveI18N=()=>{try{localStorage.setItem('solfege.i18n.v1',JSON.stringify(I18N));}catch(e){}};
 const DICT={
-fr:{options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
+fr:{diapason:'Diapason',diapasonSub:'Note de référence pour s’accorder',diapHint:'Choisis une note, son octave et un instrument. Le La 4 (440 Hz) est réglé par défaut.',octave:'Octave :',instrument:'Instrument :',listenNote:'Écouter la note',stopNote:'Arrêter',options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
 staff:'Portée libre',staffSub:'Pose des notes, écoute',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
 myMelodies:'Mes mélodies',melody:'mélodie',melodies:'mélodies',medal:'médaille',medals:'médailles',trophies:'trophées',earGame:'Jeu d’écoute',earwGame:'Écoute et écris',level:'Niveau',
 next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:'Presque ! Réessaie',firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'Nouveau badge : ',toLow:' vers le grave',toHigh:' vers l’aigu'},
-en:{options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
+en:{diapason:'Tuning note',diapasonSub:'Reference pitch for tuning',diapHint:'Choose a note, its octave and an instrument. A 4 (440 Hz) is selected by default.',octave:'Octave:',instrument:'Instrument:',listenNote:'Play note',stopNote:'Stop',options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
 staff:'Free staff',staffSub:'Place notes, listen',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
 myMelodies:'My melodies',melody:'melody',melodies:'melodies',medal:'medal',medals:'medals',trophies:'trophies',earGame:'Listening game',earwGame:'Listen and write',level:'Level',
 next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}};
@@ -2256,7 +2320,7 @@ $('optNotes').onchange=e=>{I18N.notes=e.target.value==='en'?'en':'fr';saveI18N()
 $('optName').onclick=()=>{ask({title:tr('namePrompt'),input:P().name,ok:tr('ok')},v=>{const name=(v||'').trim();if(name){P().name=name;saveProg();renderMenu();renderOptions();}});};
 $('optReset').onclick=()=>{ask({title:tr('resetConfirm'),msg:tr('resetConfirmMsg'),ok:tr('resetConfirm'),danger:true},()=>{PROG.players[PROG.cur]=mkPlayer(P().name);saveProg();renderOptions();renderMenu();toast(tr('done'));});};
 $('optResetAll').onclick=()=>{ask({title:tr('resetAllConfirm'),msg:tr('resetAllHint'),ok:tr('resetAll'),danger:true},()=>{Object.keys(localStorage).filter(k=>k.indexOf('solfege')===0).forEach(k=>localStorage.removeItem(k));location.reload();});};
-const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','rythme','options'];
+const SCREENS=['menu','staffScreen','lib','classic','rew','game','gam','ear','earw','metro','diapason','rythme','options'];
 function route(){
   const h=location.hash;let m;
   if(h==='#portee')return {scr:'staffScreen'};
@@ -2267,6 +2331,7 @@ function route(){
   if((m=h.match(/^#oreille(?:-(\d+))?$/)))return {scr:'ear',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#ecrire(?:-(\d+))?$/)))return {scr:'earw',lv:m[1]!==undefined?+m[1]:null};
   if(h==='#metronome')return {scr:'metro'};
+  if(h==='#diapason')return {scr:'diapason'};
   if(h==='#options')return {scr:'options'};
   if((m=h.match(/^#rythme(?:-(\d+))?$/)))return {scr:'rythme',lv:m[1]!==undefined?+m[1]:null};
   if((m=h.match(/^#jeu(?:-(\d+))?$/)))return {scr:'game',lv:m[1]!==undefined?+m[1]:null};
@@ -2281,6 +2346,7 @@ function show(){
   if(r.scr!=='ear')earStop();
   if(r.scr!=='earw')wStop();
   if(r.scr!=='metro')metroStop();
+  if(r.scr!=='diapason')diapStop();
   if(r.scr!=='rythme')rStop();
   SCREENS.forEach(id=>$(id).classList.toggle('on',id===r.scr));
   applyI18N();
@@ -2295,14 +2361,15 @@ function show(){
   if(r.scr==='ear')showEar(r.lv);
   if(r.scr==='earw')showEarw(r.lv);
   if(r.scr==='metro')renderMetro();
+  if(r.scr==='diapason')renderDiap();
   if(r.scr==='options')renderOptions();
   if(r.scr==='rythme')showRythm(r.lv);
 }
 const go=h=>()=>{initAudio();location.hash=h;};
 $('goStaff').onclick=go('portee');$('goGame').onclick=go('jeu');$('goLib').onclick=go('biblio');
-$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goRythm').onclick=go('rythme');$('goOptions').onclick=go('options');$('goRew').onclick=go('recompenses');
+$('goClassic').onclick=go('classique');$('goGam').onclick=go('gammes');$('goEar').onclick=go('oreille');$('goEarw').onclick=go('ecrire');$('goMetro').onclick=go('metronome');$('goDiap').onclick=go('diapason');$('goRythm').onclick=go('rythme');$('goOptions').onclick=go('options');$('goRew').onclick=go('recompenses');
 const back=()=>{if(location.hash)history.back();else show();};
-['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backRythm','backOptions'].forEach(id=>$(id).onclick=back);
+['back','backLib','backClassic','backRew','backGame','backGam','backEar','backEarw','backMetro','backDiap','backRythm','backOptions'].forEach(id=>$(id).onclick=back);
 addEventListener('hashchange',show);
 addEventListener('resize',()=>{if(location.hash==='#portee')render();});
 drawClef($('clef'),true,'sol');
