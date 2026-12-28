@@ -106,6 +106,7 @@ h3.sec{margin:14px 2px 4px}
 .eok{font-size:22px;font-weight:800;color:#238a4a}
 .ebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eb{background:#fff;border-radius:14px;padding:14px 6px;font-weight:800;font-size:16px;color:#2b2f55;box-shadow:0 4px 0 rgba(0,0,0,.14);border:3px solid transparent}
+.eb.sel{border-color:#3b4a8c;background:#e8ebff}
 .eb.good{background:#35a35e;color:#fff}.eb.bad{background:#e9b1ab;color:#7a2a24;box-shadow:none}
 .eb:disabled:not(.good):not(.bad){opacity:.55}
 .enext{display:block;width:100%;margin-top:10px;background:#3b4a8c;color:#fff;border-radius:14px;padding:12px;font-weight:800;font-size:16px}
@@ -351,11 +352,13 @@ h3.sec{margin:18px 2px 8px;font-size:17px}
 <section id="game" class="screen">
   <header><button class="back" id="backGame">◀ Retour</button><h2 id="gtitle" data-i18n="game">Quelle note ?</h2><span class="pill" id="gxp"></span></header>
   <div id="gpick">
-    <div class="hint" style="margin-top:0">Choisis un niveau. 🥉 = 12 notes sur 20 du premier coup, 🥈 = 15, 🥇 = 18. Une médaille débloque le niveau suivant.</div>
+    <div class="hint" style="margin-top:0" data-i18n="gameHint">Choisis un niveau. 🥉 = 12 notes sur 20 du premier coup, 🥈 = 15, 🥇 = 18. Une médaille débloque le niveau suivant.</div>
+    <div class="ebtns" id="gModes"><button class="eb" id="gBegin" data-i18n="beginnerColors">🎨 Débutant · avec couleurs</button><button class="eb" id="gExpert" data-i18n="expertNoColors">⚫ Expert · sans couleurs</button></div>
+    <div class="hint" id="gModeHint"></div>
     <div id="lvlGrid"></div>
   </div>
   <div id="gplay" hidden>
-    <div class="gstat"><span class="pill" id="gprog">0 / 20</span><span class="pill" id="gstreak">🔥 0</span><span class="pill" id="gspeed">⚡ ×1.0</span><button class="gchip" id="gmic" title="Répondre avec le micro">🎤 Micro</button><button class="gchip nomargin" id="gcol" title="Couleurs">🎨</button></div>
+    <div class="gstat"><span class="pill" id="gprog">0 / 20</span><span class="pill" id="gstreak">🔥 0</span><span class="pill" id="gspeed">⚡ ×1.0</span><button class="gchip" id="gmic" title="Répondre avec le micro">🎤 Micro</button><span class="pill" id="gmode">🎨 Débutant</span></div>
     <div class="staffrow">
       <svg id="gclef" viewBox="0 0 64 170"></svg>
       <div id="gscroller"><svg id="gsvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -471,7 +474,7 @@ const PKEY='solfege.prog.v1';
 let PROG={cur:null,players:{}};
 try{const o=JSON.parse(localStorage.getItem(PKEY)||'null');if(o&&o.players)PROG=o;}catch(e){}
 function saveProg(){try{localStorage.setItem(PKEY,JSON.stringify(PROG));}catch(e){}}
-function mkPlayer(name){return {name,xp:0,medals:{},best:{},badges:{},st:{correct:0,bestStreak:0,rounds:0,perfect:0,fast:0,saved:0,opened:0,pieces:{},days:{}}};}
+function mkPlayer(name){return {name,xp:0,medals:{},best:{},xmedals:{},xbest:{},badges:{},st:{correct:0,bestStreak:0,rounds:0,perfect:0,fast:0,saved:0,opened:0,pieces:{},days:{},expertRounds:0,expertPerfect:0,expertCorrect:0}};}
 let firstRun=false;
 if(!PROG.cur||!PROG.players[PROG.cur]){
   const ids=Object.keys(PROG.players);
@@ -487,23 +490,29 @@ function lvl(xp){
   return {n:l+1,title:TITLES[l],cur,next,pct:next?(xp-cur)/(next-cur):1};
 }
 const MED_IC={bronze:'🥉',argent:'🥈',or:'🥇'},MED_RANK={bronze:1,argent:2,or:3},MED_NAME={bronze:'Médaille de bronze',argent:'Médaille d’argent',or:'Médaille d’or'};
+const hasQuizMedal=(p,i)=>!!(p.medals&&p.medals[i])||!!(p.xmedals&&p.xmedals[i]);
+const quizMedalCount=p=>Object.keys(p.medals||{}).length+Object.keys(p.xmedals||{}).length;
 const BADGES=[
  {id:'first',ic:'🎵',n:'Première note',d:'Trouve ta première note au quiz.',t:p=>p.st.correct>=1},
  {id:'s10',ic:'🔥',n:'En feu',d:'10 bonnes réponses d’affilée.',t:p=>p.st.bestStreak>=10},
  {id:'s20',ic:'🌋',n:'Volcan',d:'20 bonnes réponses d’affilée.',t:p=>p.st.bestStreak>=20},
- {id:'podium',ic:'🥉',n:'Premier podium',d:'Obtiens une première médaille.',t:p=>Object.keys(p.medals).length>=1},
+ {id:'podium',ic:'🥉',n:'Premier podium',d:'Obtiens une première médaille.',t:p=>quizMedalCount(p)>=1},
  {id:'duo',ic:'🎶',n:'Duo',d:'Joue une mélodie à deux voix.',t:p=>p.st.duo>=1},
  {id:'alt',ic:'♯',n:'Altérations',d:'Utilise un dièse ou un bémol.',t:p=>p.st.alt>=1},
  {id:'orch',ic:'🎺',n:'Orchestre',d:'Joue une mélodie avec deux instruments différents.',t:p=>p.st.orch>=1},
  {id:'ear1',ic:'👂',n:'Bonne oreille',d:'Obtiens une médaille aux intervalles.',t:p=>Object.keys(p.imedals||{}).length>=1},
  {id:'ear8',ic:'🎧',n:'Oreille d’or',d:'Réussis le niveau 8 des intervalles.',t:p=>!!(p.imedals||{})[7]},
  {id:'scales',ic:'🎼',n:'Gammes',d:'Écoute 5 gammes différentes dans la bibliogamme.',t:p=>Object.keys(p.st.scalesPlayed||{}).length>=5},
- {id:'gold',ic:'🥇',n:'Médaille d’or',d:'Obtiens une médaille d’or.',t:p=>Object.values(p.medals).includes('or')},
+ {id:'gold',ic:'🥇',n:'Médaille d’or',d:'Obtiens une médaille d’or.',t:p=>[...(p.medals?Object.values(p.medals):[]),...(p.xmedals?Object.values(p.xmedals):[])].includes('or')},
  {id:'perfect',ic:'💯',n:'Sans faute',d:'Réussis une manche 20 sur 20.',t:p=>p.st.perfect>=1},
- {id:'sol',ic:'🎼',n:'Clé de Sol',d:'Réussis les niveaux 1 à 3.',t:p=>[0,1,2].every(i=>p.medals[i])},
- {id:'fa',ic:'🗝️',n:'Clé de Fa',d:'Réussis les niveaux 4 et 5.',t:p=>[3,4].every(i=>p.medals[i])},
- {id:'ut',ic:'🔑',n:'Clés d’Ut',d:'Réussis les niveaux 6 à 8.',t:p=>[5,6,7].every(i=>p.medals[i])},
- {id:'master',ic:'👑',n:'Maestro',d:'Réussis le niveau 10.',t:p=>!!p.medals[9]},
+ {id:'sol',ic:'🎼',n:'Clé de Sol',d:'Réussis les niveaux 1 à 3.',t:p=>[0,1,2].every(i=>hasQuizMedal(p,i))},
+ {id:'fa',ic:'🗝️',n:'Clé de Fa',d:'Réussis les niveaux 4 et 5.',t:p=>[3,4].every(i=>hasQuizMedal(p,i))},
+ {id:'ut',ic:'🔑',n:'Clés d’Ut',d:'Réussis les niveaux 6 à 8.',t:p=>[5,6,7].every(i=>hasQuizMedal(p,i))},
+ {id:'master',ic:'👑',n:'Maestro',d:'Réussis le niveau 10.',t:p=>hasQuizMedal(p,9)},
+ {id:'expert1',ic:'🎖️',n:'Premier Expert',d:'Obtiens une médaille sans les couleurs.',t:p=>Object.keys(p.xmedals||{}).length>=1},
+ {id:'expert5',ic:'👀',n:'Œil de lynx',d:'Obtiens 5 médailles en mode Expert.',t:p=>Object.keys(p.xmedals||{}).length>=5},
+ {id:'expert10',ic:'💎',n:'Maestro sans couleurs',d:'Obtiens les 10 médailles en mode Expert.',t:p=>Object.keys(p.xmedals||{}).length>=10},
+ {id:'expertPerfect',ic:'🌟',n:'Sans faute Expert',d:'Réussis 20 notes sur 20 du premier coup sans les couleurs.',t:p=>(p.st.expertPerfect||0)>=1},
  {id:'fast',ic:'⚡',n:'Éclair',d:'Finis une manche en argent ou en or à grande vitesse.',t:p=>p.st.fast>=1},
  {id:'rounds',ic:'🏃',n:'Marathonien',d:'Joue 20 manches.',t:p=>p.st.rounds>=20},
  {id:'composer',ic:'✍️',n:'Compositeur',d:'Enregistre ta première mélodie.',t:p=>p.st.saved>=1},
@@ -1220,13 +1229,18 @@ const LEVELS=[
 const GSET={colored:true,mic:false,tr:0};
 try{const o=JSON.parse(localStorage.getItem('solfege.game.v2')||'null');if(o){GSET.colored=o.colored!==false;GSET.mic=!!o.mic;GSET.tr=[0,2,7,9].includes(o.tr)?o.tr:0;}}catch(e){}
 const saveGset=()=>{try{localStorage.setItem('solfege.game.v2',JSON.stringify(GSET));}catch(e){}};
-const G={on:false,li:0,lev:LEVELS[0],off:0,notes:[],wait:null,done:0,first:0,miss:0,streak:0,maxStreak:0,mul:1,last:0,raf:0,W:300,stopX:120,lastX:0,lastS:null,gw:null,clef:'sol',shown:'sol',run:0,spawned:0,over:false};
+const G={on:false,expert:false,li:0,lev:LEVELS[0],off:0,notes:[],wait:null,done:0,first:0,miss:0,streak:0,maxStreak:0,mul:1,last:0,raf:0,W:300,stopX:120,lastX:0,lastS:null,gw:null,clef:'sol',shown:'sol',run:0,spawned:0,over:false};
 const GGAP=105,CLEFGAP=70,GH=170,NS='http://www.w3.org/2000/svg';
 const MSG_OK=['Bravo !','Super !','Exact !','Bien joué !','Parfait !'];
-const unlocked=li=>li===0||!!P().medals[li-1];
+function quizMaps(p,expert){
+  if(expert){p.xmedals=p.xmedals||{};p.xbest=p.xbest||{};return {medals:p.xmedals,best:p.xbest};}
+  p.medals=p.medals||{};p.best=p.best||{};return {medals:p.medals,best:p.best};
+}
+const unlocked=li=>li===0||hasQuizMedal(P(),li-1);
+const gameExpert=()=>G.on?G.expert:!GSET.colored;
 
 function gameNote(s,key){
-  const C=CLEFS[key],p=s-C.b,y=YB-p*H,col=GSET.colored?COLORS[ni(s)]:'#222';
+  const C=CLEFS[key],p=s-C.b,y=YB-p*H,col=gameExpert()?'#222':COLORS[ni(s)];
   let h='';
   if(p<=-2)for(let e=-2;e>=p;e-=2)h+=`<line x1="-16" x2="16" y1="${YB-e*H}" y2="${YB-e*H}" stroke="#333" stroke-width="1.3"/>`;
   if(p>=10)for(let e=10;e<=p;e+=2)h+=`<line x1="-16" x2="16" y1="${YB-e*H}" y2="${YB-e*H}" stroke="#333" stroke-width="1.3"/>`;
@@ -1246,7 +1260,7 @@ function gStats(){
   $('gprog').textContent=G.done+' / '+ROUND;
   $('gstreak').textContent='🔥 '+G.streak;
   $('gspeed').textContent='⚡ ×'+G.mul.toFixed(1);
-  $('gcol').classList.toggle('on',GSET.colored);
+  $('gmode').textContent=gameExpert()?'⚫ '+tr('expert'):'🎨 '+tr('beginner');
 }
 function gMsg(t){$('gmsg').textContent=t;}
 function gSpawn(){
@@ -1275,14 +1289,14 @@ function gameStart(li){
   let lines='';[2,4,6,8,10].forEach(l=>lines+=`<line class="gl" x1="0" x2="300" y1="${yOf(l)}" y2="${yOf(l)}" stroke="#333" stroke-width="1.3"/>`);
   $('gsvg').innerHTML=`<rect id="gzone" x="0" y="0" width="52" height="${GH}" rx="14" fill="#fff3c4"/>`+lines+'<g id="gw"></g>';
   G.gw=$('gw');
-  Object.assign(G,{on:true,li,lev,off:0,notes:[],wait:null,done:0,first:0,miss:0,streak:0,maxStreak:0,mul:1,last:0,lastS:null,over:false,run:0,spawned:0});
+  Object.assign(G,{on:true,expert:!GSET.colored,li,lev,off:0,notes:[],wait:null,done:0,first:0,miss:0,streak:0,maxStreak:0,mul:1,last:0,lastS:null,over:false,run:0,spawned:0});
   G.clef=lev.clefs[Math.floor(Math.random()*lev.clefs.length)];G.shown=G.clef;
   drawClef($('gclef'),false,G.clef);
   gameSize();
   G.lastX=G.stopX+170;
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('hint'));
-  $('gtitle').textContent='Niveau '+(li+1);
-  gStats();gMsg('🎵 Regarde la note…');
+  $('gtitle').textContent='Niveau '+(li+1)+' · '+(G.expert?tr('expert'):tr('beginner'));
+  paintAnswers();gStats();gMsg('🎵 Regarde la note…');
   G.raf=requestAnimationFrame(gLoop);
 }
 function gameStop(){G.on=false;cancelAnimationFrame(G.raf);}
@@ -1312,7 +1326,7 @@ function gAnswer(i){
     G.notes.shift();if(G.wait===n)G.wait=null;
     G.done++;G.streak++;if(G.streak>G.maxStreak)G.maxStreak=G.streak;
     if(clean){G.first++;G.mul=Math.min(1.35,G.mul+.04);}
-    const p=P();p.st.correct++;if(G.maxStreak>p.st.bestStreak)p.st.bestStreak=G.maxStreak;saveProg();
+    const p=P();p.st.correct++;if(G.expert)p.st.expertCorrect=(p.st.expertCorrect||0)+1;if(G.maxStreak>p.st.bestStreak)p.st.bestStreak=G.maxStreak;saveProg();
     if(ctx&&!GSET.mic)piano(ctx.currentTime,midi(n.s),.9,master);
     n.el.firstChild.classList.add('ok');
     const el=n.el;setTimeout(()=>el.remove(),700);
@@ -1331,21 +1345,23 @@ function gAnswer(i){
 }
 function gEnd(){
   G.on=false;cancelAnimationFrame(G.raf);
-  const li=G.li,f=G.first,p=P();
+  const li=G.li,f=G.first,p=P(),expert=G.expert,maps=quizMaps(p,expert),medals=maps.medals,best=maps.best;
   const medal=f>=18?'or':f>=15?'argent':f>=12?'bronze':null;
-  const xp=f*2+(ROUND-f)+(medal?{bronze:10,argent:20,or:40}[medal]:0);
-  const wasLocked=li+1<LEVELS.length&&!p.medals[li];
+  const baseXp=f*2+(ROUND-f)+(medal?{bronze:10,argent:20,or:40}[medal]:0);
+  const bonus=expert?Math.ceil(baseXp*.5):0,xp=baseXp+bonus;
+  const wasLocked=li+1<LEVELS.length&&!hasQuizMedal(p,li);
   p.st.rounds++;if(f===ROUND)p.st.perfect++;
+  if(expert){p.st.expertRounds=(p.st.expertRounds||0)+1;if(f===ROUND)p.st.expertPerfect=(p.st.expertPerfect||0)+1;}
   if(medal&&G.mul>=1.3&&medal!=='bronze')p.st.fast++;
-  const prev=p.medals[li];
-  if(medal&&(!prev||MED_RANK[medal]>MED_RANK[prev]))p.medals[li]=medal;
-  if(f>(p.best[li]||0))p.best[li]=f;
+  const prev=medals[li];
+  if(medal&&(!prev||MED_RANK[medal]>MED_RANK[prev]))medals[li]=medal;
+  if(f>(best[li]||0))best[li]=f;
   const up=addXP(xp);
   const won=checkBadges();
   saveProg();
   const hasNext=!!medal&&li+1<LEVELS.length;
-  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}</h3>`
-   +`<ul><li>${tr('firstTry')}<b>${f} / ${ROUND}</b></li><li>${tr('errors')}<b>${G.miss}</b> · ${tr('bestStreak')}<b>🔥 ${G.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li></ul>`;
+  let h=`<div class="big">${medal?MED_IC[medal]:'💪'}</div><h3>${medal?MED_NAME[medal]+' !':tr('almost')}${expert?' · '+tr('expert'):''}</h3>`
+   +`<ul><li>${tr('mode')}<b>${expert?tr('expert'):tr('beginner')}</b></li><li>${tr('firstTry')}<b>${f} / ${ROUND}</b></li><li>${tr('errors')}<b>${G.miss}</b> · ${tr('bestStreak')}<b>🔥 ${G.maxStreak}</b></li><li>${tr('xpGained')}<b>+${xp} XP</b></li>${expert?`<li>${tr('expertBonus')}<b>+${bonus} XP</b></li>`:''}</ul>`;
   if(!medal)h+=`<p>Il faut 12 notes justes du premier coup pour la médaille de bronze.</p>`;
   if(medal&&wasLocked&&hasNext)h+=`<div class="new">🔓 ${tr('level')} ${li+2} ${tr('unlocked')}</div>`;
   if(up)h+=`<div class="new">🎉 Niveau ${up.n} : ${up.title}</div>`;
@@ -1357,20 +1373,17 @@ function gEnd(){
   $('rMenu').onclick=()=>{$('rmodal').hidden=true;location.hash='jeu';};
 }
 function renderPick(){
-  const p=P();
+  const p=P(),expert=!GSET.colored,maps=quizMaps(p,expert),medals=maps.medals,best=maps.best;
   $('gtitle').textContent='Quelle note ?';
   $('gxp').textContent='⭐ '+p.xp+' XP';
+  $('gBegin').classList.toggle('sel',!expert);$('gExpert').classList.toggle('sel',expert);
+  $('gModeHint').textContent=expert?tr('expertHint'):tr('beginnerHint');
+  paintAnswers();
   $('lvlGrid').innerHTML=LEVELS.map((L,i)=>{
-    const ok=unlocked(i),m=p.medals[i];
-    return `<button class="lvl${ok?'':' lock'}" data-l="${i}"><span class="num">${i+1}</span><div><b>${esc(L.n)}</b><small>${ok?esc(L.sub)+(p.best[i]!=null?' · record '+p.best[i]+'/'+ROUND:''):'Obtiens une médaille au niveau '+i}</small></div><span class="med">${ok?(m?MED_IC[m]:'▶️'):'🔒'}</span></button>`;
+    const ok=unlocked(i),m=medals[i];
+    return `<button class="lvl${ok?'':' lock'}" data-l="${i}"><span class="num">${i+1}</span><div><b>${esc(L.n)}</b><small>${ok?esc(L.sub)+(best[i]!=null?' · record '+best[i]+'/'+ROUND:''):'Obtiens une médaille au niveau '+i}</small></div><span class="med">${ok?(m?MED_IC[m]:'▶️'):'🔒'}</span></button>`;
   }).join('');
 }
-$('lvlGrid').addEventListener('click',e=>{
-  const b=e.target.closest('.lvl');if(!b)return;
-  const i=+b.dataset.l;
-  if(!unlocked(i)){toast(tr('lockToast')+i);return;}
-  initAudio();location.hash='jeu-'+i;
-});
 function showGame(lv){
   if(lv===null||!unlocked(lv)){
     gameStop();$('gpick').hidden=false;$('gplay').hidden=true;$('gxp').hidden=false;renderPick();
@@ -1380,17 +1393,22 @@ function showGame(lv){
     micResume();
   }
 }
+function paintAnswers(){
+  const expert=gameExpert();
+  document.querySelectorAll('.nb').forEach((b,i)=>{
+    b.style.background=expert?'#fff':COLORS[i];
+    b.style.color=expert?'#2b2f55':(i===2?'#3a2e00':'#fff');
+    b.style.border=expert?'2px solid #9aa3b2':'0';
+  });
+}
 NAMES.forEach((nm,i)=>{
   const b=document.createElement('button');b.className='nb';b.textContent=nm;
-  b.style.background=COLORS[i];if(i===2)b.style.color='#3a2e00';
   b.addEventListener('pointerdown',e=>{e.preventDefault();gAnswer(i);});
   $('nbtns').appendChild(b);
 });
-$('gcol').onclick=()=>{
-  GSET.colored=!GSET.colored;saveGset();
-  G.notes.forEach(n=>{const h=n.el.querySelector('.gh');if(h)h.setAttribute('fill',GSET.colored?COLORS[ni(n.s)]:'#222');});
-  gStats();
-};
+paintAnswers();
+$('gBegin').onclick=()=>{GSET.colored=true;saveGset();renderPick();};
+$('gExpert').onclick=()=>{GSET.colored=false;saveGset();renderPick();};
 addEventListener('resize',()=>{if(G.on)gameSize();});
 
 
@@ -1510,7 +1528,7 @@ function renderMenu(){
   $('earInfo').textContent=ni_?ni_+' '+tr(ni_>1?'medals':'medal'):tr('earGame');
   const wm=p.wmedals||{},wn_=Object.keys(wm).length;
   $('earwInfo').textContent=wn_?wn_+' '+tr(wn_>1?'medals':'medal'):tr('earwGame');
-  $('rewInfo').textContent=Object.keys(p.badges).length+' / '+BADGES.length+' '+tr('trophies')+' · '+(Object.keys(p.medals).length+Object.keys(p.imedals||{}).length)+' '+tr('medals');
+  $('rewInfo').textContent=Object.keys(p.badges).length+' / '+BADGES.length+' '+tr('trophies')+' · '+(quizMedalCount(p)+Object.keys(p.imedals||{}).length)+' '+tr('medals');
   applyI18N();
 }
 function openPlayers(){
@@ -1539,8 +1557,10 @@ $('pDel').onclick=()=>{$('pmodal').hidden=true;ask({title:'Supprimer « '+P().na
 function renderRew(){
   const p=P(),l=lvl(p.xp);
   let h=`<div class="rcard"><span class="av big" style="background:${avColor(PROG.cur)}">${esc((p.name[0]||'?').toUpperCase())}</span><div><b style="font-size:20px">${esc(p.name)}</b><span>Niveau ${l.n} · ${l.title}</span><i class="xpbar"><u style="width:${Math.round(l.pct*100)}%"></u></i><small style="color:#667">${p.xp} XP${l.next?' · encore '+(l.next-p.xp)+' pour le niveau '+(l.n+1):' · niveau maximum !'}</small></div></div>`;
-  h+=`<h3 class="sec">Médailles du quiz</h3><div class="medgrid">`;
+  h+=`<h3 class="sec">${tr('beginnerMedals')}</h3><div class="medgrid">`;
   LEVELS.forEach((L,i)=>{const m=p.medals[i];h+=`<div class="mcell"><b>${m?MED_IC[m]:(unlocked(i)?'⚪':'🔒')}</b>Niv. ${i+1}</div>`;});
+  h+=`</div><h3 class="sec">${tr('expertMedals')}</h3><div class="medgrid">`;
+  LEVELS.forEach((L,i)=>{const m=(p.xmedals||{})[i];h+=`<div class="mcell"><b>${m?MED_IC[m]:(unlocked(i)?'⚪':'🔒')}</b>Niv. ${i+1}</div>`;});
   h+=`</div><h3 class="sec">Médailles des intervalles</h3><div class="medgrid">`;
   ELEV.forEach((L,i)=>{const m=(p.imedals||{})[i];h+=`<div class="mcell"><b>${m?MED_IC[m]:(iUnlocked(i)?'⚪':'🔒')}</b>Niv. ${i+1}</div>`;});
   h+=`</div><h3 class="sec">Trophées (${Object.keys(p.badges).length} / ${BADGES.length})</h3><div class="badges">`;
@@ -2276,11 +2296,11 @@ const I18N={lang:'fr',notes:'fr'};
 try{const o=JSON.parse(localStorage.getItem('solfege.i18n.v1')||'null');if(o){if(o.lang==='en')I18N.lang='en';if(o.notes==='en')I18N.notes='en';}}catch(e){}
 const saveI18N=()=>{try{localStorage.setItem('solfege.i18n.v1',JSON.stringify(I18N));}catch(e){}};
 const DICT={
-fr:{diapason:'Diapason',diapasonSub:'Note de référence pour s’accorder',diapHint:'Choisis une note, son octave et un instrument. Le La 4 (440 Hz) est réglé par défaut.',octave:'Octave :',instrument:'Instrument :',listenNote:'Écouter la note',stopNote:'Arrêter',options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
+fr:{gameHint:'Choisis un niveau. 🥉 = 12 notes sur 20 du premier coup, 🥈 = 15, 🥇 = 18. Une médaille débloque le niveau suivant.',beginner:'Débutant',expert:'Expert',beginnerColors:'🎨 Débutant · avec couleurs',expertNoColors:'⚫ Expert · sans couleurs',beginnerHint:'Les notes et les boutons sont colorés. Les médailles Débutant sont enregistrées séparément.',expertHint:'Notes et boutons sans couleurs : médailles Expert séparées et +50 % d’XP !',mode:'Mode : ',expertBonus:'Bonus Expert inclus : ',beginnerMedals:'Médailles Débutant (avec couleurs)',expertMedals:'Médailles Expert (sans couleurs)',diapason:'Diapason',diapasonSub:'Note de référence pour s’accorder',diapHint:'Choisis une note, son octave et un instrument. Le La 4 (440 Hz) est réglé par défaut.',octave:'Octave :',instrument:'Instrument :',listenNote:'Écouter la note',stopNote:'Arrêter',options:'Options',optionsSub:'Langue, notes, nom, réinitialisation',optionsHint:'La langue de l’application et les noms des notes se règlent séparément.',lang:'Langue :',noteNames:'Noms des notes :',changeName:'✏️ Modifier mon nom',resetProgress:'🗑️ Réinitialiser mes progrès',resetAll:'⚠️ Tout réinitialiser',resetAllHint:'Progrès, mélodies, brouillons et réglages seront effacés de ce navigateur.',namePrompt:'Ton nom',ok:'OK',resetConfirm:'Réinitialiser les progrès ?',resetConfirmMsg:'XP, médailles, badges et records de ce joueur seront effacés. Son nom est conservé.',resetAllConfirm:'Tout effacer ?',done:'C’est fait !',
 staff:'Portée libre',staffSub:'Pose des notes, écoute',game:'Quelle note ?',gameSub:'Jeu de reconnaissance',lib:'Bibliothèque',classic:'Répertoire',classicSub:'Mélodies célèbres',gam:'Bibliogamme',gamSub:'Gammes à transposer',ear:'Intervalles à l’oreille',earw:'Intervalles à écrire',metro:'Métronome',metroSub:'Tempo et pulsation',rythme:'Dictée rythmique',rythmeSub:'Retrouve le rythme entendu',backup:'Sauvegarde',backupSub:'Exporter / importer un fichier',rew:'Récompenses',
 myMelodies:'Mes mélodies',melody:'mélodie',melodies:'mélodies',medal:'médaille',medals:'médailles',trophies:'trophées',earGame:'Jeu d’écoute',earwGame:'Écoute et écris',level:'Niveau',
 next:'Suivant ▶',result:'Résultat ▶',replay:'↺ Rejouer',nextLevel:'Niveau suivant ▶',chooseLevel:'Choisir un niveau',lockToast:'🔒 Obtiens d’abord une médaille au niveau ',almost:'Presque ! Réessaie',firstTry:'Du premier coup : ',errors:'Erreurs : ',bestStreak:'Meilleure série : ',xpGained:'Expérience gagnée : ',bronzeHint:'Il faut 6 réussites du premier coup pour la médaille de bronze.',unlocked:'débloqué !',newBadge:'Nouveau badge : ',toLow:' vers le grave',toHigh:' vers l’aigu'},
-en:{diapason:'Tuning note',diapasonSub:'Reference pitch for tuning',diapHint:'Choose a note, its octave and an instrument. A 4 (440 Hz) is selected by default.',octave:'Octave:',instrument:'Instrument:',listenNote:'Play note',stopNote:'Stop',options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
+en:{gameHint:'Choose a level. 🥉 = 12 out of 20 first try, 🥈 = 15, 🥇 = 18. A medal unlocks the next level.',beginner:'Beginner',expert:'Expert',beginnerColors:'🎨 Beginner · with colors',expertNoColors:'⚫ Expert · no colors',beginnerHint:'Notes and answer buttons are colored. Beginner medals are saved separately.',expertHint:'Notes and buttons without colors: separate Expert medals and +50% XP!',mode:'Mode: ',expertBonus:'Expert bonus included: ',beginnerMedals:'Beginner medals (with colors)',expertMedals:'Expert medals (no colors)',diapason:'Tuning note',diapasonSub:'Reference pitch for tuning',diapHint:'Choose a note, its octave and an instrument. A 4 (440 Hz) is selected by default.',octave:'Octave:',instrument:'Instrument:',listenNote:'Play note',stopNote:'Stop',options:'Settings',optionsSub:'Language, note names, name, reset',optionsHint:'App language and note names are set separately.',lang:'Language:',noteNames:'Note names:',changeName:'✏️ Change my name',resetProgress:'🗑️ Reset my progress',resetAll:'⚠️ Reset everything',resetAllHint:'Progress, melodies, drafts and settings will be erased from this browser.',namePrompt:'Your name',ok:'OK',resetConfirm:'Reset progress?',resetConfirmMsg:'XP, medals, badges and records of this player will be erased. The name is kept.',resetAllConfirm:'Erase everything?',done:'Done!',
 staff:'Free staff',staffSub:'Place notes, listen',game:'What note?',gameSub:'Note recognition game',lib:'Library',classic:'Repertoire',classicSub:'Famous melodies',gam:'Scale book',gamSub:'Scales to transpose',ear:'Ear intervals',earw:'Write intervals',metro:'Metronome',metroSub:'Tempo and pulse',rythme:'Rhythm dictation',rythmeSub:'Find the rhythm you hear',backup:'Backup',backupSub:'Export / import a file',rew:'Rewards',
 myMelodies:'My melodies',melody:'melody',melodies:'melodies',medal:'medal',medals:'medals',trophies:'trophies',earGame:'Listening game',earwGame:'Listen and write',level:'Level',
 next:'Next ▶',result:'Results ▶',replay:'↺ Play again',nextLevel:'Next level ▶',chooseLevel:'Choose a level',lockToast:'🔒 Earn a medal at level ',almost:'Almost! Try again',firstTry:'First try: ',errors:'Errors: ',bestStreak:'Best streak: ',xpGained:'XP earned: ',bronzeHint:'You need 6 first-try successes for the bronze medal.',unlocked:'unlocked!',newBadge:'New badge: ',toLow:' downwards',toHigh:' upwards'}};
